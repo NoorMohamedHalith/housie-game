@@ -145,7 +145,7 @@ export function Home({ player, balanceUnits, onSaveName, onLogout, onCreateRoom,
         </div>
 
         {/* Join Room */}
-        <form onSubmit={handleJoin} className="flex gap-2">
+        <form onSubmit={handleJoin} className="flex items-stretch gap-2">
           <input
             type="tel"
             inputMode="numeric"
@@ -153,12 +153,12 @@ export function Home({ player, balanceUnits, onSaveName, onLogout, onCreateRoom,
             value={roomCode}
             onChange={(e) => setRoomCode(e.target.value.replace(/\D/g, '').slice(0, 3))}
             placeholder="3-digit code"
-            className="flex-1 px-4 py-3 rounded-2xl bg-blue-50/50 border border-blue-200 text-center text-lg font-black tracking-widest text-ekta-navy focus:outline-none focus:border-ekta-blue"
+            className="min-w-0 flex-1 px-3 py-3 rounded-2xl bg-blue-50/50 border border-blue-200 text-center text-lg font-black tracking-widest text-ekta-navy focus:outline-none focus:border-ekta-blue"
           />
           <button
             type="submit"
             disabled={busy}
-            className="px-5 py-3 rounded-2xl bg-white hover:bg-blue-50 border-2 border-ekta-blue text-ekta-blue font-bold flex items-center gap-1.5 disabled:opacity-50"
+            className="shrink-0 px-5 py-3 rounded-2xl bg-white hover:bg-blue-50 border-2 border-ekta-blue text-ekta-blue font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"
           >
             <LogIn className="w-4 h-4" />
             Join
