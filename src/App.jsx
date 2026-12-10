@@ -18,6 +18,7 @@ export default function App() {
   const [isHost, setIsHost] = useState(false);
   const [toasts, setToasts] = useState([]);
   const [updateInfo, setUpdateInfo] = useState(null);
+  const [updating, setUpdating] = useState(false);
   const sessionRef = useRef(null);
 
   const refreshBalance = useCallback(async () => {
@@ -90,19 +91,42 @@ export default function App() {
     refreshBalance();
   };
 
+  const handleInAppUpdate = async () => {
+    if (!updateInfo?.downloadUrl || updating) return;
+    setUpdating(true);
+    try {
+      const res = await fetch(updateInfo.downloadUrl);
+      if (!res.ok) throw new Error('Download failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Sparrowverse-Housie-${updateInfo.version}.apk`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      addToast('APK downloaded! Tap the notification to install.');
+    } catch {
+      window.location.href = updateInfo.downloadUrl;
+    } finally {
+      setUpdating(false);
+    }
+  };
+
   return (
     <>
       {updateInfo && (
-        <div className="bg-amber-400 text-slate-950 px-4 py-2 text-xs sm:text-sm font-bold flex items-center justify-between gap-2">
+        <div className="bg-ekta-blue text-white px-4 py-2 text-xs sm:text-sm font-bold flex items-center justify-between gap-2">
           <span>New App Update Available ({updateInfo.version})!</span>
-          <a
-            href={updateInfo.downloadUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="px-3 py-1 rounded-lg bg-slate-950 text-amber-300 font-black hover:bg-slate-800"
+          <button
+            type="button"
+            disabled={updating}
+            onClick={handleInAppUpdate}
+            className="px-3 py-1 rounded-lg bg-white text-ekta-navy font-black hover:bg-blue-100 disabled:opacity-60"
           >
-            Update APK
-          </a>
+            {updating ? 'Downloading…' : 'Update Now'}
+          </button>
         </div>
       )}
       <Toasts toasts={toasts} />
