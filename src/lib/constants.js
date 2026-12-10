@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.0.5';
+export const APP_VERSION = (import.meta.env?.VITE_APP_VERSION || '1.0.7').replace(/^v/i, '');
 export const GITHUB_REPO = import.meta.env?.VITE_GITHUB_REPO || '';
 
 export const CARD_COST_COINS = 5;

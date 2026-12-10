@@ -91,26 +91,16 @@ export default function App() {
     refreshBalance();
   };
 
-  const handleInAppUpdate = async () => {
+  const handleInAppUpdate = () => {
     if (!updateInfo?.downloadUrl || updating) return;
     setUpdating(true);
+    addToast(`Downloading ${updateInfo.version}…`);
     try {
-      const res = await fetch(updateInfo.downloadUrl);
-      if (!res.ok) throw new Error('Download failed');
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Sparrowverse-Housie-${updateInfo.version}.apk`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-      addToast('APK downloaded! Tap the notification to install.');
+      window.open(updateInfo.downloadUrl, '_system');
     } catch {
       window.location.href = updateInfo.downloadUrl;
     } finally {
-      setUpdating(false);
+      setTimeout(() => setUpdating(false), 2000);
     }
   };
 
