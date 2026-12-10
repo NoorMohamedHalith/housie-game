@@ -33,16 +33,16 @@ export function CallerPanel({
 
   return (
     <div className="bg-white border border-blue-200 rounded-2xl p-3 sm:p-4 shadow-sm">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-2">
         {/* Current Number Circle */}
-        <div className="flex items-center gap-3">
-          <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-ekta-navy border-4 border-ekta-gold flex items-center justify-center shadow-inner">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div className="shrink-0 relative w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-ekta-navy border-4 border-ekta-gold flex items-center justify-center shadow-inner">
             <span className="text-2xl sm:text-3xl font-black text-amber-300">
               {currentNumber ?? '--'}
             </span>
           </div>
-          <div>
-            <div className="text-xs uppercase tracking-wider text-slate-500 font-semibold">
+          <div className="min-w-0 flex-1">
+            <div className="text-xs uppercase tracking-wider text-slate-500 font-semibold truncate">
               {phase === 'verifying'
                 ? '🔍 Verifying claim…'
                 : paused
@@ -68,7 +68,7 @@ export function CallerPanel({
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={onToggleCallerMute}
