@@ -8,25 +8,11 @@ export function getAllTicketNumbers(grid) {
   return grid.flat().filter((n) => n !== null);
 }
 
-export function getPatternNumbers(grid, prizeType) {
-  switch (prizeType) {
-    case PRIZE_TYPES.TOP_LINE:
-      return getRowNumbers(grid, 0);
-    case PRIZE_TYPES.MIDDLE_LINE:
-      return getRowNumbers(grid, 1);
-    case PRIZE_TYPES.BOTTOM_LINE:
-      return getRowNumbers(grid, 2);
-    case PRIZE_TYPES.FULL_HOUSE:
-      return getAllTicketNumbers(grid);
-    default:
-      return [];
-  }
-}
-
 /**
  * Verifies a claim against the card's folded numbers and the host's called numbers.
  * - If ANY folded number on the card was NOT called -> BOGEY.
- * - Else if all required pattern numbers are folded -> VALID.
+ * - KEEN: any 1 row (row 0, 1, or 2) has all 5 numbers folded -> VALID.
+ * - FULL: all 15 numbers on the card are folded -> VALID.
  * - Else -> INCOMPLETE (no penalty).
  */
 export function verifyClaim({ grid, foldedNumbers, calledNumbers, prizeType }) {
@@ -39,11 +25,17 @@ export function verifyClaim({ grid, foldedNumbers, calledNumbers, prizeType }) {
     }
   }
 
-  const required = getPatternNumbers(grid, prizeType);
-  if (required.length === 0) {
-    return { status: 'incomplete' };
+  if (prizeType === PRIZE_TYPES.KEEN) {
+    const anyRowComplete = [0, 1, 2].some((r) =>
+      getRowNumbers(grid, r).every((n) => foldedSet.has(n))
+    );
+    return anyRowComplete ? { status: 'valid' } : { status: 'incomplete' };
   }
 
-  const allFolded = required.every((n) => foldedSet.has(n));
-  return allFolded ? { status: 'valid' } : { status: 'incomplete' };
+  if (prizeType === PRIZE_TYPES.FULL) {
+    const allFolded = getAllTicketNumbers(grid).every((n) => foldedSet.has(n));
+    return allFolded ? { status: 'valid' } : { status: 'incomplete' };
+  }
+
+  return { status: 'incomplete' };
 }

@@ -47,10 +47,8 @@ export class HostEngine {
 
   _initPrizes() {
     return {
-      [PRIZE_TYPES.TOP_LINE]: { status: 'open', winners: [], pendingClaimants: [], calledAtNumber: null },
-      [PRIZE_TYPES.MIDDLE_LINE]: { status: 'open', winners: [], pendingClaimants: [], calledAtNumber: null },
-      [PRIZE_TYPES.BOTTOM_LINE]: { status: 'open', winners: [], pendingClaimants: [], calledAtNumber: null },
-      [PRIZE_TYPES.FULL_HOUSE]: { status: 'open', winners: [], pendingClaimants: [], calledAtNumber: null }
+      [PRIZE_TYPES.KEEN]: { status: 'open', winners: [], pendingClaimants: [], calledAtNumber: null },
+      [PRIZE_TYPES.FULL]: { status: 'open', winners: [], pendingClaimants: [], calledAtNumber: null }
     };
   }
 
@@ -416,7 +414,7 @@ export class HostEngine {
 
         prize.status = 'won';
         prize.pendingClaimants = [];
-        if (prizeType === PRIZE_TYPES.FULL_HOUSE) {
+        if (prizeType === PRIZE_TYPES.FULL) {
           fullHouseWon = true;
         }
       }

@@ -14,21 +14,19 @@ export function formatCoins(units) {
 }
 
 /**
- * 1/3 Lines (1/9 each for Top, Middle, Bottom) + 2/3 Full House.
- * Uses integer units (1 coin = 100 units) so all 4 prizes sum to poolUnits exactly.
+ * 1/3 Keen (any 1 row) + 2/3 Full (all 15 numbers).
+ * Uses integer units (1 coin = 100 units) so prizes sum to poolUnits exactly.
  */
 export function computePrizePool(totalCards, cardCostCoins = CARD_COST_COINS) {
   const poolUnits = totalCards * coinsToUnits(cardCostCoins);
-  const lineUnits = Math.floor(poolUnits / 9);
-  const fullHouseUnits = poolUnits - lineUnits * 3;
+  const keenUnits = Math.floor(poolUnits / 3);
+  const fullUnits = poolUnits - keenUnits;
 
   return {
     poolUnits,
     prizes: {
-      [PRIZE_TYPES.TOP_LINE]: lineUnits,
-      [PRIZE_TYPES.MIDDLE_LINE]: lineUnits,
-      [PRIZE_TYPES.BOTTOM_LINE]: lineUnits,
-      [PRIZE_TYPES.FULL_HOUSE]: fullHouseUnits
+      [PRIZE_TYPES.KEEN]: keenUnits,
+      [PRIZE_TYPES.FULL]: fullUnits
     }
   };
 }

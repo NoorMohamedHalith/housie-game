@@ -107,7 +107,7 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
       </header>
 
       {/* Main Content */}
-      <main className="max-w-4xl mx-auto p-3 sm:p-4 space-y-3 sm:space-y-4">
+      <main className="max-w-5xl mx-auto p-2.5 sm:p-4 space-y-3 sm:space-y-4">
         {isHost && (
           <HostControls
             phase={state.phase}

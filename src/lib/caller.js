@@ -2,6 +2,28 @@ import { getEnglishCall, getTamilCall } from './tamil.js';
 
 let capTTS = null;
 let capChecked = false;
+let audioCtx = null;
+
+function playChime() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.18);
+  } catch {
+    // ignore audio errors
+  }
+}
 
 async function getCapTTS() {
   if (capChecked) return capTTS;
@@ -24,6 +46,8 @@ export async function speakNumber(n, { muted = false, onDuckStart, onDuckEnd } =
   const englishText = getEnglishCall(n);
 
   onDuckStart?.();
+  playChime();
+
   try {
     const tts = await getCapTTS();
     if (tts) {
@@ -37,12 +61,23 @@ export async function speakNumber(n, { muted = false, onDuckStart, onDuckEnd } =
         });
         return;
       } catch {
-        await tts.speak({
-          text: englishText,
-          lang: 'en-IN',
-          rate: 0.95
-        });
-        return;
+        try {
+          await tts.speak({
+            text: englishText,
+            lang: 'en-IN',
+            rate: 0.95,
+            volume: 1.0
+          });
+          return;
+        } catch {
+          await tts.speak({
+            text: String(n),
+            lang: 'en-US',
+            rate: 0.95,
+            volume: 1.0
+          });
+          return;
+        }
       }
     }
 
@@ -54,6 +89,7 @@ export async function speakNumber(n, { muted = false, onDuckStart, onDuckEnd } =
       await new Promise((resolve) => {
         const utter = new SpeechSynthesisUtterance(hasTamil ? tamilText : englishText);
         utter.lang = hasTamil ? 'ta-IN' : 'en-IN';
+        utter.volume = 1.0;
         utter.rate = 0.95;
         utter.onend = resolve;
         utter.onerror = resolve;

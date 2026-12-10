@@ -117,16 +117,35 @@ export default function App() {
   return (
     <>
       {updateInfo && (
-        <div className="bg-ekta-blue text-white px-4 py-2 text-xs sm:text-sm font-bold flex items-center justify-between gap-2">
-          <span>New App Update Available ({updateInfo.version})!</span>
-          <button
-            type="button"
-            disabled={updating}
-            onClick={handleInAppUpdate}
-            className="px-3 py-1 rounded-lg bg-white text-ekta-navy font-black hover:bg-blue-100 disabled:opacity-60"
-          >
-            {updating ? 'Downloading…' : 'Update Now'}
-          </button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-sm bg-white border-2 border-ekta-blue rounded-3xl p-6 shadow-2xl text-center space-y-4">
+            <div className="inline-block px-3 py-1 rounded-full bg-blue-50 text-ekta-blue text-xs font-bold">
+              Update is Available
+            </div>
+            <h2 className="text-xl font-black text-ekta-navy">
+              New Version {updateInfo.version}
+            </h2>
+            <p className="text-xs text-slate-500">
+              A new version of Sparrowverse Housie is ready to install.
+            </p>
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setUpdateInfo(null)}
+                className="flex-1 py-2.5 rounded-xl bg-blue-50 text-ekta-navy font-bold text-sm hover:bg-blue-100"
+              >
+                Later
+              </button>
+              <button
+                type="button"
+                disabled={updating}
+                onClick={handleInAppUpdate}
+                className="flex-1 py-2.5 rounded-xl bg-ekta-blue text-white font-black text-sm hover:bg-ekta-navy disabled:opacity-60"
+              >
+                {updating ? 'Downloading…' : 'Update Now'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
       <Toasts toasts={toasts} />

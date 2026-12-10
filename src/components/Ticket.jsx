@@ -47,7 +47,7 @@ export function Ticket({ card, index, foldedSet, onToggleFold, onClaim, isBogey,
                 type="button"
                 disabled={isBogey}
                 onClick={() => handleCellClick(num)}
-                className={`relative h-11 sm:h-14 rounded-md flex items-center justify-center font-black text-xl sm:text-2xl select-none transition-transform active:scale-95 overflow-hidden ${
+                className={`relative h-14 sm:h-16 rounded-lg flex items-center justify-center font-black text-2xl sm:text-3xl select-none transition-transform active:scale-95 overflow-hidden ${
                   isCheckered ? 'bg-blue-50 text-ekta-navy' : 'bg-white text-ekta-navy'
                 }`}
               >
@@ -71,18 +71,21 @@ export function Ticket({ card, index, foldedSet, onToggleFold, onClaim, isBogey,
         )}
       </div>
 
-      {/* Claim Buttons */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2.5">
-        {[
-          PRIZE_TYPES.TOP_LINE,
-          PRIZE_TYPES.MIDDLE_LINE,
-          PRIZE_TYPES.BOTTOM_LINE,
-          PRIZE_TYPES.FULL_HOUSE
-        ].map((pType) => {
+      {/* Claim Buttons: Keen (any 1 row) & Full (all 15) */}
+      <div className="grid grid-cols-2 gap-2 mt-3">
+        {[PRIZE_TYPES.KEEN, PRIZE_TYPES.FULL].map((pType) => {
           const prizeState = prizes?.[pType];
           const isWon = prizeState?.status === 'won';
           const isPending = prizeState?.status === 'pending';
           const disabled = !canPlay || isBogey || isWon;
+
+          const anyRowReady = [0, 1, 2].some((r) =>
+            card.grid[r].filter((n) => n !== null).every((n) => foldedSet.has(n))
+          );
+          const isReadyToClaim =
+            !disabled &&
+            ((pType === PRIZE_TYPES.KEEN && anyRowReady) ||
+              (pType === PRIZE_TYPES.FULL && foldedSet.size === 15));
 
           return (
             <button
@@ -90,11 +93,13 @@ export function Ticket({ card, index, foldedSet, onToggleFold, onClaim, isBogey,
               type="button"
               disabled={disabled}
               onClick={() => onClaim(card.id, pType)}
-              className={`py-2 px-2 rounded-lg text-xs font-bold transition ${
+              className={`py-2.5 px-3 rounded-xl text-sm font-black transition ${
                 isWon
                   ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-600/40 cursor-not-allowed'
                   : isPending
                   ? 'bg-amber-500 text-slate-950 animate-pulse'
+                  : isReadyToClaim
+                  ? 'bg-amber-400 text-slate-950 animate-pulse ring-2 ring-white shadow-lg'
                   : disabled
                   ? 'bg-slate-800/70 text-slate-400 cursor-not-allowed'
                   : 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow'

@@ -13,18 +13,13 @@ test('generates 1,000 valid Ekta tickets', () => {
   }
 });
 
-test('prize pool splits 1/3 lines + 2/3 full house in exact integer units', () => {
+test('prize pool splits 1/3 Keen + 2/3 Full in exact integer units', () => {
   // 20 cards * 5 coins = 100 coins = 10000 units
   const { poolUnits, prizes } = computePrizePool(20);
   assert.equal(poolUnits, 10000);
-  assert.equal(prizes.topLine, 1111);
-  assert.equal(prizes.middleLine, 1111);
-  assert.equal(prizes.bottomLine, 1111);
-  assert.equal(prizes.fullHouse, 6667);
-  assert.equal(
-    prizes.topLine + prizes.middleLine + prizes.bottomLine + prizes.fullHouse,
-    poolUnits
-  );
+  assert.equal(prizes.keen, 3333);
+  assert.equal(prizes.full, 6667);
+  assert.equal(prizes.keen + prizes.full, poolUnits);
 });
 
 test('tie split distributes leftover units to earliest claimants', () => {
@@ -42,16 +37,16 @@ test('claim verification enforces BOGEY on uncalled folded numbers', () => {
     grid: ticket.grid,
     foldedNumbers: row0.slice(0, 4),
     calledNumbers: row0,
-    prizeType: PRIZE_TYPES.TOP_LINE
+    prizeType: PRIZE_TYPES.KEEN
   });
   assert.equal(inc.status, 'incomplete');
 
-  // Valid claim
+  // Valid claim (any 1 row -> Keen)
   const val = verifyClaim({
     grid: ticket.grid,
     foldedNumbers: row0,
     calledNumbers: row0,
-    prizeType: PRIZE_TYPES.TOP_LINE
+    prizeType: PRIZE_TYPES.KEEN
   });
   assert.equal(val.status, 'valid');
 
@@ -60,7 +55,7 @@ test('claim verification enforces BOGEY on uncalled folded numbers', () => {
     grid: ticket.grid,
     foldedNumbers: [...row0, row1[0]],
     calledNumbers: row0,
-    prizeType: PRIZE_TYPES.TOP_LINE
+    prizeType: PRIZE_TYPES.KEEN
   });
   assert.equal(bogey.status, 'bogey');
   assert.equal(bogey.invalidNumber, row1[0]);

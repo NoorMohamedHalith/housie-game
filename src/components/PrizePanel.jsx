@@ -16,13 +16,8 @@ export function PrizePanel({ poolUnits, prizeAmounts, prizes }) {
         </span>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        {[
-          PRIZE_TYPES.TOP_LINE,
-          PRIZE_TYPES.MIDDLE_LINE,
-          PRIZE_TYPES.BOTTOM_LINE,
-          PRIZE_TYPES.FULL_HOUSE
-        ].map((pType) => {
+      <div className="grid grid-cols-2 gap-2.5">
+        {[PRIZE_TYPES.KEEN, PRIZE_TYPES.FULL].map((pType) => {
           const p = prizes?.[pType];
           const amount = formatCoins(prizeAmounts?.[pType] || 0);
           const winners = p?.winners || [];
