@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Coins, Plus, LogIn, Sparkles } from 'lucide-react';
-import { CARD_COST_COINS } from '../lib/constants.js';
+import { APP_VERSION, CARD_COST_COINS } from '../lib/constants.js';
 import { formatCoins } from '../lib/prize.js';
 
 export function Home({ player, balanceUnits, onSaveName, onLogout, onCreateRoom, onJoinRoom }) {
@@ -164,6 +164,9 @@ export function Home({ player, balanceUnits, onSaveName, onLogout, onCreateRoom,
             Join
           </button>
         </form>
+        <div className="mt-4 text-center text-[11px] text-slate-400 font-semibold">
+          Version v{APP_VERSION}
+        </div>
       </div>
     </div>
   );

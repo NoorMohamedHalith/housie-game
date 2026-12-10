@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { LogIn, Coins, Sparkles } from 'lucide-react';
-import { STARTING_COINS } from '../lib/constants.js';
+import { APP_VERSION, STARTING_COINS } from '../lib/constants.js';
 
 export function Login({ onLogin }) {
   const [name, setName] = useState('');
@@ -72,6 +72,9 @@ export function Login({ onLogin }) {
             Login &amp; Play
           </button>
         </form>
+        <div className="mt-4 text-center text-[11px] text-slate-400 font-semibold">
+          Version v{APP_VERSION}
+        </div>
       </div>
     </div>
   );
