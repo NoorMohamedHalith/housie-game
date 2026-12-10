@@ -1,0 +1,473 @@
+import { verifyClaim } from '../lib/claims.js';
+import {
+  CARD_COST_COINS,
+  CLAIM_VERIFY_HOLD_MS,
+  DEFAULT_CALL_INTERVAL_SEC,
+  LAST_CHANCE_MS,
+  MAX_CARDS_PER_PLAYER,
+  MAX_PLAYERS,
+  PRIZE_LABELS,
+  PRIZE_TYPES
+} from '../lib/constants.js';
+import { coinsToUnits, computePrizePool, splitPrizeUnits } from '../lib/prize.js';
+import { shuffle, uid } from '../lib/random.js';
+import { generateTicket } from '../lib/ticket.js';
+
+/**
+ * Pure, transport-agnostic authoritative game engine.
+ * Emits events via `onEvent(type, payload)` and `onWalletOp(playerId, op)`.
+ */
+export class HostEngine {
+  constructor({ roomCode, hostId, onBroadcast, onSendToPlayer, onToast }) {
+    this.roomCode = roomCode;
+    this.hostId = hostId;
+    this.onBroadcast = onBroadcast;
+    this.onSendToPlayer = onSendToPlayer;
+    this.onToast = onToast;
+
+    this.phase = 'lobby'; // 'lobby' | 'playing' | 'verifying' | 'ended'
+    this.paused = false;
+    this.callIntervalSec = DEFAULT_CALL_INTERVAL_SEC;
+    this.muteAll = false;
+
+    this.players = new Map(); // playerId -> { id, name, cards: [], muted, speaking, connected, spentUnits, wonUnits }
+    this.drawOrder = [];
+    this.calledNumbers = [];
+    this.currentNumber = null;
+
+    // prizeType -> { status: 'open'|'pending'|'won', winners: [{ playerId, playerName, cardId, units }], pendingClaimants: [], calledAtNumber }
+    this.prizes = this._initPrizes();
+    this.bogeyCards = new Set();
+
+    this._drawTimer = null;
+    this._verifyTimer = null;
+    this._lastChanceTimer = null;
+    this.nextDrawAt = null;
+  }
+
+  _initPrizes() {
+    return {
+      [PRIZE_TYPES.TOP_LINE]: { status: 'open', winners: [], pendingClaimants: [], calledAtNumber: null },
+      [PRIZE_TYPES.MIDDLE_LINE]: { status: 'open', winners: [], pendingClaimants: [], calledAtNumber: null },
+      [PRIZE_TYPES.BOTTOM_LINE]: { status: 'open', winners: [], pendingClaimants: [], calledAtNumber: null },
+      [PRIZE_TYPES.FULL_HOUSE]: { status: 'open', winners: [], pendingClaimants: [], calledAtNumber: null }
+    };
+  }
+
+  getTotalCards() {
+    let total = 0;
+    for (const p of this.players.values()) {
+      total += p.cards.length;
+    }
+    return total;
+  }
+
+  getSnapshot() {
+    const { poolUnits, prizes: prizeAmounts } = computePrizePool(this.getTotalCards());
+    const playersList = Array.from(this.players.values()).map((p) => ({
+      id: p.id,
+      name: p.name,
+      cardCount: p.cards.length,
+      muted: p.muted,
+      speaking: p.speaking,
+      connected: p.connected,
+      spentUnits: p.spentUnits,
+      wonUnits: p.wonUnits,
+      netUnits: p.wonUnits - p.spentUnits
+    }));
+
+    return {
+      roomCode: this.roomCode,
+      hostId: this.hostId,
+      phase: this.phase,
+      paused: this.paused,
+      callIntervalSec: this.callIntervalSec,
+      muteAll: this.muteAll,
+      calledNumbers: [...this.calledNumbers],
+      currentNumber: this.currentNumber,
+      nextDrawAt: this.nextDrawAt,
+      poolUnits,
+      prizeAmounts,
+      prizes: JSON.parse(JSON.stringify(this.prizes)),
+      bogeyCards: Array.from(this.bogeyCards),
+      players: playersList
+    };
+  }
+
+  broadcastState() {
+    this.onBroadcast?.({ type: 'state', state: this.getSnapshot() });
+  }
+
+  joinPlayer({ playerId, name, desiredCards = 1 }) {
+    const existing = this.players.get(playerId);
+    if (existing) {
+      existing.connected = true;
+      existing.name = name || existing.name;
+      this.onSendToPlayer?.(playerId, { type: 'cards', cards: existing.cards });
+      this.broadcastState();
+      return { ok: true, rejoined: true, cards: existing.cards };
+    }
+
+    if (this.phase !== 'lobby') {
+      return { ok: false, error: 'Game already in progress' };
+    }
+    if (this.players.size >= MAX_PLAYERS) {
+      return { ok: false, error: 'Room is full (max 50 players)' };
+    }
+
+    const count = Math.max(1, Math.min(MAX_CARDS_PER_PLAYER, desiredCards));
+    const cards = Array.from({ length: count }, () => generateTicket());
+    const spentUnits = count * coinsToUnits(CARD_COST_COINS);
+
+    this.players.set(playerId, {
+      id: playerId,
+      name: name || 'Player',
+      cards,
+      muted: false,
+      speaking: false,
+      connected: true,
+      spentUnits,
+      wonUnits: 0
+    });
+
+    this.onSendToPlayer?.(playerId, {
+      type: 'wallet_op',
+      op: 'debit',
+      units: spentUnits,
+      txId: `join_${this.roomCode}_${playerId}_${cards.map((c) => c.id).join('_')}`,
+      meta: { reason: `Bought ${count} card(s) in room ${this.roomCode}` }
+    });
+    this.onSendToPlayer?.(playerId, { type: 'cards', cards });
+    this.broadcastState();
+    return { ok: true, cards };
+  }
+
+  buyExtraCard(playerId) {
+    if (this.phase !== 'lobby') return { ok: false, error: 'Can only buy cards in lobby' };
+    const player = this.players.get(playerId);
+    if (!player) return { ok: false, error: 'Player not found' };
+    if (player.cards.length >= MAX_CARDS_PER_PLAYER) {
+      return { ok: false, error: 'Maximum 2 cards per player' };
+    }
+
+    const card = generateTicket();
+    player.cards.push(card);
+    const cost = coinsToUnits(CARD_COST_COINS);
+    player.spentUnits += cost;
+
+    this.onSendToPlayer?.(playerId, {
+      type: 'wallet_op',
+      op: 'debit',
+      units: cost,
+      txId: `extra_${this.roomCode}_${playerId}_${card.id}`,
+      meta: { reason: `Bought extra card in room ${this.roomCode}` }
+    });
+    this.onSendToPlayer?.(playerId, { type: 'cards', cards: player.cards });
+    this.broadcastState();
+    return { ok: true, card };
+  }
+
+  leavePlayer(playerId) {
+    const player = this.players.get(playerId);
+    if (!player) return;
+
+    if (this.phase === 'lobby') {
+      if (player.spentUnits > 0) {
+        this.onSendToPlayer?.(playerId, {
+          type: 'wallet_op',
+          op: 'credit',
+          units: player.spentUnits,
+          txId: `refund_leave_${this.roomCode}_${playerId}_${uid('r')}`,
+          meta: { reason: `Lobby refund for room ${this.roomCode}` }
+        });
+      }
+      this.players.delete(playerId);
+    } else {
+      player.connected = false;
+      player.speaking = false;
+    }
+    this.broadcastState();
+  }
+
+  setSpeaking(playerId, speaking) {
+    const p = this.players.get(playerId);
+    if (!p) return;
+    p.speaking = Boolean(speaking);
+    this.broadcastState();
+  }
+
+  setPlayerMuted(playerId, muted) {
+    const p = this.players.get(playerId);
+    if (!p) return;
+    p.muted = Boolean(muted);
+    this.broadcastState();
+  }
+
+  setMuteAll(muteAll) {
+    this.muteAll = Boolean(muteAll);
+    this.broadcastState();
+  }
+
+  setCallInterval(sec) {
+    if ([5, 6, 7, 8].includes(Number(sec))) {
+      this.callIntervalSec = Number(sec);
+      this.broadcastState();
+      if (this.phase === 'playing' && !this.paused) {
+        this._scheduleNextDraw();
+      }
+    }
+  }
+
+  startGame() {
+    if (this.phase !== 'lobby') return;
+    if (this.getTotalCards() === 0) return;
+
+    const nums = Array.from({ length: 90 }, (_, i) => i + 1);
+    this.drawOrder = shuffle(nums);
+    this.calledNumbers = [];
+    this.currentNumber = null;
+    this.phase = 'playing';
+    this.paused = false;
+
+    this.broadcastState();
+    this._drawNextNumber();
+  }
+
+  togglePause() {
+    if (this.phase !== 'playing') return;
+    this.paused = !this.paused;
+    if (this.paused) {
+      this._clearTimers();
+      this.nextDrawAt = null;
+    } else {
+      this._scheduleNextDraw();
+    }
+    this.broadcastState();
+  }
+
+  _clearTimers() {
+    if (this._drawTimer) clearTimeout(this._drawTimer);
+    if (this._verifyTimer) clearTimeout(this._verifyTimer);
+    if (this._lastChanceTimer) clearTimeout(this._lastChanceTimer);
+    this._drawTimer = null;
+    this._verifyTimer = null;
+    this._lastChanceTimer = null;
+  }
+
+  _scheduleNextDraw() {
+    if (this._drawTimer) clearTimeout(this._drawTimer);
+    if (this.phase !== 'playing' || this.paused) return;
+    if (this.drawOrder.length === 0) {
+      this._startLastChanceWindow();
+      return;
+    }
+    const ms = this.callIntervalSec * 1000;
+    this.nextDrawAt = Date.now() + ms;
+    this.broadcastState();
+    this._drawTimer = setTimeout(() => this._drawNextNumber(), ms);
+  }
+
+  _drawNextNumber() {
+    if (this.phase !== 'playing' || this.paused) return;
+
+    // Finalize any pending claims from the previous number before drawing the next
+    this.finalizePending();
+    if (this.phase === 'ended') return;
+
+    if (this.drawOrder.length === 0) {
+      this._startLastChanceWindow();
+      return;
+    }
+
+    const next = this.drawOrder.shift();
+    this.currentNumber = next;
+    this.calledNumbers.push(next);
+    this.onBroadcast?.({ type: 'number_called', number: next });
+    this._scheduleNextDraw();
+  }
+
+  _startLastChanceWindow() {
+    this.nextDrawAt = null;
+    this.onToast?.('All 90 numbers called! 15s last-chance window for claims.');
+    this.broadcastState();
+    this._lastChanceTimer = setTimeout(() => {
+      this.finalizePending();
+      this.endGame('All 90 numbers called');
+    }, LAST_CHANCE_MS);
+  }
+
+  submitClaim({ playerId, cardId, prizeType, foldedNumbers }) {
+    if (this.phase !== 'playing' && this.phase !== 'verifying') {
+      return { ok: false, error: 'Game is not active' };
+    }
+    if (this.bogeyCards.has(cardId)) {
+      return { ok: false, error: 'This card is disqualified (BOGEY)' };
+    }
+    const prize = this.prizes[prizeType];
+    if (!prize) return { ok: false, error: 'Invalid prize type' };
+    if (prize.status === 'won') {
+      return { ok: false, error: `${PRIZE_LABELS[prizeType]} already won` };
+    }
+
+    const player = this.players.get(playerId);
+    const card = player?.cards.find((c) => c.id === cardId);
+    if (!player || !card) return { ok: false, error: 'Card not found' };
+
+    // Prevent duplicate pending claim on same card & prize
+    if (prize.pendingClaimants.some((c) => c.cardId === cardId)) {
+      return { ok: false, error: 'Already claimed on this card' };
+    }
+
+    // Hold auto-caller for 2.5s while verifying
+    const wasPlaying = this.phase === 'playing';
+    if (wasPlaying) {
+      if (this._drawTimer) clearTimeout(this._drawTimer);
+      this.phase = 'verifying';
+      this.nextDrawAt = null;
+      this.broadcastState();
+    }
+
+    const verdict = verifyClaim({
+      grid: card.grid,
+      foldedNumbers,
+      calledNumbers: this.calledNumbers,
+      prizeType
+    });
+
+    if (this._verifyTimer) clearTimeout(this._verifyTimer);
+    this._verifyTimer = setTimeout(() => {
+      if (verdict.status === 'bogey') {
+        this.bogeyCards.add(cardId);
+        this.onToast?.(`BOGEY! ${player.name}'s card folded uncalled number ${verdict.invalidNumber}`);
+        this.onSendToPlayer?.(playerId, {
+          type: 'claim_result',
+          status: 'bogey',
+          cardId,
+          prizeType,
+          invalidNumber: verdict.invalidNumber
+        });
+      } else if (verdict.status === 'incomplete') {
+        this.onSendToPlayer?.(playerId, {
+          type: 'claim_result',
+          status: 'incomplete',
+          cardId,
+          prizeType
+        });
+      } else if (verdict.status === 'valid') {
+        prize.status = 'pending';
+        prize.calledAtNumber = this.currentNumber;
+        prize.pendingClaimants.push({
+          playerId,
+          playerName: player.name,
+          cardId
+        });
+        this.onToast?.(`${player.name} validly claimed ${PRIZE_LABELS[prizeType]}! Claim window open until next number.`);
+        this.onSendToPlayer?.(playerId, {
+          type: 'claim_result',
+          status: 'valid',
+          cardId,
+          prizeType
+        });
+      }
+
+      if (this.phase === 'verifying') {
+        this.phase = 'playing';
+        if (!this.paused) {
+          this._scheduleNextDraw();
+        } else {
+          this.broadcastState();
+        }
+      }
+    }, CLAIM_VERIFY_HOLD_MS);
+
+    return { ok: true, verifying: true };
+  }
+
+  finalizePending() {
+    const { prizes: prizeAmounts } = computePrizePool(this.getTotalCards());
+    let fullHouseWon = false;
+
+    for (const prizeType of Object.keys(this.prizes)) {
+      const prize = this.prizes[prizeType];
+      if (prize.status === 'pending' && prize.pendingClaimants.length > 0) {
+        const totalUnits = prizeAmounts[prizeType];
+        const shares = splitPrizeUnits(totalUnits, prize.pendingClaimants.length);
+
+        prize.winners = prize.pendingClaimants.map((c, idx) => {
+          const units = shares[idx];
+          const p = this.players.get(c.playerId);
+          if (p) p.wonUnits += units;
+
+          this.onSendToPlayer?.(c.playerId, {
+            type: 'wallet_op',
+            op: 'credit',
+            units,
+            txId: `win_${this.roomCode}_${prizeType}_${c.cardId}`,
+            meta: { reason: `Won ${PRIZE_LABELS[prizeType]} in room ${this.roomCode}` }
+          });
+
+          return {
+            playerId: c.playerId,
+            playerName: c.playerName,
+            cardId: c.cardId,
+            units
+          };
+        });
+
+        prize.status = 'won';
+        prize.pendingClaimants = [];
+        if (prizeType === PRIZE_TYPES.FULL_HOUSE) {
+          fullHouseWon = true;
+        }
+      }
+    }
+
+    if (fullHouseWon) {
+      this.endGame('Full House won!');
+    }
+  }
+
+  endGame(reason = 'Host ended the game') {
+    if (this.phase === 'ended') return;
+    this._clearTimers();
+    this.nextDrawAt = null;
+    this.finalizePending();
+
+    // Refund any unclaimed prizes equally per card
+    const totalCards = this.getTotalCards();
+    if (totalCards > 0) {
+      const { prizes: prizeAmounts } = computePrizePool(totalCards);
+      let unclaimedUnits = 0;
+      for (const prizeType of Object.keys(this.prizes)) {
+        if (this.prizes[prizeType].status !== 'won') {
+          unclaimedUnits += prizeAmounts[prizeType];
+        }
+      }
+
+      if (unclaimedUnits > 0) {
+        const perCardShares = splitPrizeUnits(unclaimedUnits, totalCards);
+        let cardIdx = 0;
+        for (const player of this.players.values()) {
+          let playerRefund = 0;
+          for (let i = 0; i < player.cards.length; i++) {
+            playerRefund += perCardShares[cardIdx++];
+          }
+          if (playerRefund > 0) {
+            player.wonUnits += playerRefund;
+            this.onSendToPlayer?.(player.id, {
+              type: 'wallet_op',
+              op: 'credit',
+              units: playerRefund,
+              txId: `refund_unclaimed_${this.roomCode}_${player.id}`,
+              meta: { reason: `Unclaimed prize refund in room ${this.roomCode}` }
+            });
+          }
+        }
+      }
+    }
+
+    this.phase = 'ended';
+    this.onToast?.(`Game ended: ${reason}`);
+    this.broadcastState();
+  }
+}

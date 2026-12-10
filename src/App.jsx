@@ -1,0 +1,130 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { PRIZE_LABELS } from './lib/constants.js';
+import { getProfile, saveProfileName } from './lib/profile.js';
+import { uid } from './lib/random.js';
+import { checkForAppUpdate } from './lib/updater.js';
+import { RoomSession } from './net/session.js';
+import { wallet } from './wallet/index.js';
+import { Home } from './components/Home.jsx';
+import { Room } from './components/Room.jsx';
+import { Toasts } from './components/Toasts.jsx';
+
+export default function App() {
+  const [player, setPlayer] = useState(() => getProfile());
+  const [balanceUnits, setBalanceUnits] = useState(0);
+  const [roomState, setRoomState] = useState(null);
+  const [cards, setCards] = useState([]);
+  const [isHost, setIsHost] = useState(false);
+  const [toasts, setToasts] = useState([]);
+  const [updateInfo, setUpdateInfo] = useState(null);
+  const sessionRef = useRef(null);
+
+  const refreshBalance = useCallback(async () => {
+    const b = await wallet.getBalance();
+    setBalanceUnits(b);
+  }, []);
+
+  useEffect(() => {
+    refreshBalance();
+    checkForAppUpdate().then((info) => {
+      if (info) setUpdateInfo(info);
+    });
+  }, [refreshBalance]);
+
+  const addToast = useCallback((text) => {
+    const id = uid('toast');
+    setToasts((prev) => [...prev.slice(-3), { id, text }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3500);
+  }, []);
+
+  const startSession = useCallback(
+    async ({ host, code = null, desiredCards = 1 }) => {
+      sessionRef.current?.destroy();
+      const session = new RoomSession({
+        isHost: host,
+        player,
+        desiredCards,
+        roomCode: code,
+        onState: (st) => {
+          setRoomState(st);
+          refreshBalance();
+        },
+        onCards: (c) => {
+          setCards(c);
+          refreshBalance();
+        },
+        onToast: (t) => addToast(t),
+        onClaimResult: (res) => {
+          if (res.status === 'incomplete') {
+            addToast(`${PRIZE_LABELS[res.prizeType]} is not complete yet (no penalty).`);
+          } else if (res.status === 'bogey') {
+            addToast(`BOGEY! Uncalled number ${res.invalidNumber} was folded.`);
+          } else if (res.status === 'valid') {
+            addToast(`${PRIZE_LABELS[res.prizeType]} claim accepted!`);
+          }
+        },
+        onDisconnect: (msg) => {
+          addToast(msg);
+          setRoomState(null);
+          setCards([]);
+          refreshBalance();
+        }
+      });
+
+      await session.start();
+      sessionRef.current = session;
+      setIsHost(host);
+    },
+    [player, addToast, refreshBalance]
+  );
+
+  const handleLeave = () => {
+    sessionRef.current?.destroy();
+    sessionRef.current = null;
+    setRoomState(null);
+    setCards([]);
+    setIsHost(false);
+    refreshBalance();
+  };
+
+  return (
+    <>
+      {updateInfo && (
+        <div className="bg-amber-400 text-slate-950 px-4 py-2 text-xs sm:text-sm font-bold flex items-center justify-between gap-2">
+          <span>New App Update Available ({updateInfo.version})!</span>
+          <a
+            href={updateInfo.downloadUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="px-3 py-1 rounded-lg bg-slate-950 text-amber-300 font-black hover:bg-slate-800"
+          >
+            Update APK
+          </a>
+        </div>
+      )}
+      <Toasts toasts={toasts} />
+      {roomState && sessionRef.current ? (
+        <Room
+          session={sessionRef.current}
+          player={player}
+          isHost={isHost}
+          state={roomState}
+          cards={cards}
+          balanceUnits={balanceUnits}
+          onLeave={handleLeave}
+          onToast={addToast}
+        />
+      ) : (
+        <Home
+          player={player}
+          balanceUnits={balanceUnits}
+          onSaveName={(name) => setPlayer(saveProfileName(name))}
+          onCreateRoom={(desiredCards) => startSession({ host: true, desiredCards })}
+          onJoinRoom={(code, desiredCards) => startSession({ host: false, code, desiredCards })}
+        />
+      )}
+    </>
+  );
+}

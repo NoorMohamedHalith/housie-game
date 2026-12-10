@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sparrowverse Housie</string>
+    <string name="title_activity_main">Sparrowverse Housie</string>
+    <string name="package_name">com.sparrowverse.housie</string>
+    <string name="custom_url_scheme">com.sparrowverse.housie</string>
+</resources>

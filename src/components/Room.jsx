@@ -1,0 +1,192 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { LogOut, PlusCircle, Coins } from 'lucide-react';
+import { formatCoins } from '../lib/prize.js';
+import { readJSON, writeJSON } from '../lib/storage.js';
+import { speakNumber } from '../lib/caller.js';
+import { VoiceManager } from '../net/voice.js';
+import { CallerPanel } from './CallerPanel.jsx';
+import { HostControls } from './HostControls.jsx';
+import { Players } from './Players.jsx';
+import { PrizePanel } from './PrizePanel.jsx';
+import { Scoreboard } from './Scoreboard.jsx';
+import { Ticket } from './Ticket.jsx';
+import { VoiceBar } from './VoiceBar.jsx';
+
+export function Room({ session, player, isHost, state, cards, balanceUnits, onLeave, onToast }) {
+  const [callerMuted, setCallerMuted] = useState(false);
+  const [foldsByCard, setFoldsByCard] = useState(() =>
+    readJSON(`housie_folds_${state.roomCode}_${player.id}`, {})
+  );
+  const voiceRef = useRef(null);
+  const lastSpokenRef = useRef(null);
+
+  useEffect(() => {
+    voiceRef.current = new VoiceManager();
+    return () => voiceRef.current?.destroy();
+  }, []);
+
+  // Persist folds locally so they survive a page reload
+  useEffect(() => {
+    writeJSON(`housie_folds_${state.roomCode}_${player.id}`, foldsByCard);
+  }, [foldsByCard, state.roomCode, player.id]);
+
+  // Speak newly called number
+  useEffect(() => {
+    const num = state.currentNumber;
+    if (!num || lastSpokenRef.current === num) return;
+    lastSpokenRef.current = num;
+    speakNumber(num, {
+      muted: callerMuted,
+      onDuckStart: () => voiceRef.current?.setDucked(true),
+      onDuckEnd: () => voiceRef.current?.setDucked(false)
+    });
+  }, [state.currentNumber, callerMuted]);
+
+  const bogeySet = useMemo(() => new Set(state.bogeyCards || []), [state.bogeyCards]);
+  const me = state.players.find((p) => p.id === player.id);
+  const isMuted = Boolean(state.muteAll || me?.muted);
+
+  const handleToggleFold = (cardId, num) => {
+    setFoldsByCard((prev) => {
+      const current = new Set(prev[cardId] || []);
+      if (current.has(num)) current.delete(num);
+      else current.add(num);
+      return { ...prev, [cardId]: Array.from(current) };
+    });
+  };
+
+  const handleClaim = (cardId, prizeType) => {
+    const foldedNumbers = foldsByCard[cardId] || [];
+    session.send({ type: 'claim', cardId, prizeType, foldedNumbers });
+  };
+
+  const handleSpeakStart = async () => {
+    try {
+      await voiceRef.current?.ensureMic();
+      voiceRef.current?.setMicEnabled(true);
+      session.send({ type: 'speaking', speaking: true });
+    } catch (err) {
+      onToast(err.message || 'Microphone permission denied');
+    }
+  };
+
+  const handleSpeakEnd = () => {
+    voiceRef.current?.setMicEnabled(false);
+    session.send({ type: 'speaking', speaking: false });
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 pb-24">
+      {/* Top Bar */}
+      <header className="sticky top-0 z-30 bg-ekta-navy/95 backdrop-blur border-b border-ekta-gold/40 px-4 py-2.5">
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-base tracking-widest">
+              ROOM {state.roomCode}
+            </span>
+            <span className="text-xs text-blue-200 hidden sm:inline">
+              {isHost ? 'You are Host' : 'Player'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span className="flex items-center gap-1 text-amber-300 font-bold text-sm">
+              <Coins className="w-4 h-4" />
+              {formatCoins(balanceUnits)}
+            </span>
+            <button
+              type="button"
+              onClick={onLeave}
+              className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 hover:text-white text-xs font-bold"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Leave
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-4xl mx-auto p-3 sm:p-4 space-y-3 sm:space-y-4">
+        {isHost && (
+          <HostControls
+            phase={state.phase}
+            paused={state.paused}
+            callIntervalSec={state.callIntervalSec}
+            muteAll={state.muteAll}
+            onStart={() => session.send({ type: 'start_game' })}
+            onTogglePause={() => session.send({ type: 'toggle_pause' })}
+            onEnd={() => session.send({ type: 'end_game' })}
+            onSetInterval={(sec) => session.send({ type: 'set_interval', sec })}
+            onToggleMuteAll={() => session.send({ type: 'set_mute_all', muteAll: !state.muteAll })}
+          />
+        )}
+
+        {state.phase === 'ended' ? (
+          <Scoreboard players={state.players} onLeave={onLeave} />
+        ) : (
+          <CallerPanel
+            currentNumber={state.currentNumber}
+            calledNumbers={state.calledNumbers}
+            nextDrawAt={state.nextDrawAt}
+            callIntervalSec={state.callIntervalSec}
+            phase={state.phase}
+            paused={state.paused}
+            callerMuted={callerMuted}
+            onToggleCallerMute={() => setCallerMuted((m) => !m)}
+          />
+        )}
+
+        <PrizePanel
+          poolUnits={state.poolUnits}
+          prizeAmounts={state.prizeAmounts}
+          prizes={state.prizes}
+        />
+
+        {/* Lobby: Buy 2nd card */}
+        {state.phase === 'lobby' && cards.length < 2 && (
+          <button
+            type="button"
+            onClick={() => session.send({ type: 'buy_extra_card' })}
+            className="w-full py-2.5 rounded-2xl bg-slate-900 border border-amber-400/40 text-amber-300 font-bold text-sm flex items-center justify-center gap-2 hover:bg-slate-800"
+          >
+            <PlusCircle className="w-4 h-4" />
+            Buy 2nd Ekta Card (5 Gold Coins)
+          </button>
+        )}
+
+        {/* Tickets */}
+        <div className="space-y-4">
+          {cards.map((card, idx) => (
+            <Ticket
+              key={card.id}
+              card={card}
+              index={idx}
+              foldedSet={new Set(foldsByCard[card.id] || [])}
+              onToggleFold={handleToggleFold}
+              onClaim={handleClaim}
+              isBogey={bogeySet.has(card.id)}
+              prizes={state.prizes}
+              phase={state.phase}
+            />
+          ))}
+        </div>
+
+        <Players
+          players={state.players}
+          hostId={state.hostId}
+          isHost={isHost}
+          onTogglePlayerMute={(playerId, muted) =>
+            session.send({ type: 'set_player_muted', playerId, muted })
+          }
+        />
+      </main>
+
+      <VoiceBar
+        isMuted={isMuted}
+        onSpeakStart={handleSpeakStart}
+        onSpeakEnd={handleSpeakEnd}
+      />
+    </div>
+  );
+}

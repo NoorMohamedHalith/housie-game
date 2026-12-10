@@ -1,0 +1,110 @@
+import React from 'react';
+import { PRIZE_LABELS, PRIZE_TYPES } from '../lib/constants.js';
+
+export function Ticket({ card, index, foldedSet, onToggleFold, onClaim, isBogey, prizes, phase }) {
+  const canPlay = phase === 'playing' || phase === 'verifying';
+
+  const handleCellClick = (num) => {
+    if (!num || isBogey) return;
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate(15);
+    }
+    onToggleFold(card.id, num);
+  };
+
+  return (
+    <div className="relative rounded-2xl p-2 sm:p-3 bg-gradient-to-br from-ekta-navy to-ekta-blue border-2 border-ekta-gold shadow-xl">
+      <div className="flex items-center justify-between mb-2 px-1">
+        <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+          Ekta Card #{index + 1}
+        </span>
+        <span className="text-[11px] text-blue-200 font-mono">
+          Folded: {foldedSet.size}/15
+        </span>
+      </div>
+
+      {/* 3x9 Checkered Grid */}
+      <div className="relative grid grid-cols-9 gap-1 bg-ekta-navy p-1.5 rounded-xl border border-amber-400/40">
+        {card.grid.map((row, rIdx) =>
+          row.map((num, cIdx) => {
+            const isCheckered = (rIdx + cIdx) % 2 === 0;
+            const isFolded = num !== null && foldedSet.has(num);
+
+            if (num === null) {
+              return (
+                <div
+                  key={`${rIdx}-${cIdx}`}
+                  className={`h-11 sm:h-14 rounded-md ${
+                    isCheckered ? 'bg-blue-100/90' : 'bg-white/95'
+                  } opacity-75`}
+                />
+              );
+            }
+
+            return (
+              <button
+                key={`${rIdx}-${cIdx}`}
+                type="button"
+                disabled={isBogey}
+                onClick={() => handleCellClick(num)}
+                className={`relative h-11 sm:h-14 rounded-md flex items-center justify-center font-black text-xl sm:text-2xl select-none transition-transform active:scale-95 overflow-hidden ${
+                  isCheckered ? 'bg-blue-50 text-ekta-navy' : 'bg-white text-ekta-navy'
+                }`}
+              >
+                {isFolded && (
+                  <span className="absolute inset-0 ekta-flap z-10 pointer-events-none transition-opacity" />
+                )}
+                <span className={`relative z-20 ${isFolded ? 'text-white/40' : 'text-ekta-navy'}`}>
+                  {num}
+                </span>
+              </button>
+            );
+          })
+        )}
+
+        {isBogey && (
+          <div className="absolute inset-0 z-30 bg-red-950/75 backdrop-blur-[1px] rounded-xl flex items-center justify-center">
+            <div className="border-4 border-red-500 text-red-400 font-black text-3xl sm:text-4xl tracking-widest px-6 py-2 rounded-lg -rotate-12 shadow-2xl bg-red-950/90">
+              BOGEY
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Claim Buttons */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2.5">
+        {[
+          PRIZE_TYPES.TOP_LINE,
+          PRIZE_TYPES.MIDDLE_LINE,
+          PRIZE_TYPES.BOTTOM_LINE,
+          PRIZE_TYPES.FULL_HOUSE
+        ].map((pType) => {
+          const prizeState = prizes?.[pType];
+          const isWon = prizeState?.status === 'won';
+          const isPending = prizeState?.status === 'pending';
+          const disabled = !canPlay || isBogey || isWon;
+
+          return (
+            <button
+              key={pType}
+              type="button"
+              disabled={disabled}
+              onClick={() => onClaim(card.id, pType)}
+              className={`py-2 px-2 rounded-lg text-xs font-bold transition ${
+                isWon
+                  ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-600/40 cursor-not-allowed'
+                  : isPending
+                  ? 'bg-amber-500 text-slate-950 animate-pulse'
+                  : disabled
+                  ? 'bg-slate-800/70 text-slate-400 cursor-not-allowed'
+                  : 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow'
+              }`}
+            >
+              {isWon ? `${PRIZE_LABELS[pType]} ✓` : PRIZE_LABELS[pType]}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
