@@ -53,7 +53,7 @@ export function CallerPanel({
                 ? 'Game Ended'
                 : `Called: ${calledNumbers.length}/90`}
             </div>
-            <div className="text-sm font-semibold text-ekta-blue mt-0.5 max-w-[200px] truncate">
+            <div className="text-base sm:text-lg font-bold text-ekta-blue mt-0.5 truncate">
               {currentNumber ? getTamilCall(currentNumber) : 'Ready for family game'}
             </div>
             {phase === 'playing' && !paused && (

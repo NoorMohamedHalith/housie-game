@@ -47,18 +47,7 @@ export function numberToTamilWord(n) {
 }
 
 export function getTamilCall(n) {
-  const word = numberToTamilWord(n);
-  if (n === 50) return `அரை சதம்... ${word}`;
-  if (n === 90) return `கடைசி நம்பர்... ${word}`;
-  if (n === 1) return `முதல் நம்பர்... ${word}`;
-  if (n < 10) return `தனி நம்பர் ${n}... ${word}`;
-
-  const tens = Math.floor(n / 10);
-  const ones = n % 10;
-  if (tens === ones) {
-    return `ரெட்டை ${TAMIL_UNITS[tens]}... ${word}`;
-  }
-  return `${TAMIL_UNITS[tens]}ம் ${ones === 0 ? 'பூஜ்ஜியமும்' : TAMIL_UNITS[ones] + 'ம்'}... ${word}`;
+  return numberToTamilWord(n);
 }
 
 export function getEnglishCall(n) {
