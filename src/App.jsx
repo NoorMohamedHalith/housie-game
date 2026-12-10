@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PRIZE_LABELS } from './lib/constants.js';
+import { playWinAlert } from './lib/caller.js';
 import { getProfile, loginProfile, logoutProfile, saveProfileName } from './lib/profile.js';
 import { uid } from './lib/random.js';
 import { checkForAppUpdate } from './lib/updater.js';
@@ -19,6 +20,7 @@ export default function App() {
   const [toasts, setToasts] = useState([]);
   const [updateInfo, setUpdateInfo] = useState(null);
   const [updating, setUpdating] = useState(false);
+  const [fullWinner, setFullWinner] = useState(null);
   const sessionRef = useRef(null);
 
   const refreshBalance = useCallback(async () => {
@@ -66,6 +68,11 @@ export default function App() {
           } else if (res.status === 'valid') {
             addToast(`${PRIZE_LABELS[res.prizeType]} claim accepted!`);
           }
+        },
+        onFullAlert: (winnerName) => {
+          playWinAlert();
+          setFullWinner(winnerName);
+          setTimeout(() => setFullWinner(null), 1000);
         },
         onDisconnect: (msg) => {
           addToast(msg);
@@ -134,6 +141,19 @@ export default function App() {
         </div>
       )}
       <Toasts toasts={toasts} />
+      {fullWinner && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4 pointer-events-none">
+          <div className="bg-white border-4 border-ekta-gold rounded-3xl px-8 py-6 shadow-2xl text-center animate-bounce">
+            <div className="text-3xl mb-1">🎉</div>
+            <div className="text-xs uppercase tracking-widest text-ekta-blue font-black">
+              Full House!
+            </div>
+            <div className="text-2xl font-black text-ekta-navy mt-1">
+              {fullWinner}
+            </div>
+          </div>
+        </div>
+      )}
       {!player?.loggedIn ? (
         <Login
           onLogin={(name) => {

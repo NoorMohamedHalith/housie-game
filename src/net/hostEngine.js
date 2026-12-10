@@ -360,6 +360,9 @@ export class HostEngine {
           cardId
         });
         this.onToast?.(`${player.name} validly claimed ${PRIZE_LABELS[prizeType]}! Claim window open until next number.`);
+        if (prizeType === PRIZE_TYPES.FULL) {
+          this.onBroadcast?.({ type: 'full_alert', playerName: player.name });
+        }
         this.onSendToPlayer?.(playerId, {
           type: 'claim_result',
           status: 'valid',

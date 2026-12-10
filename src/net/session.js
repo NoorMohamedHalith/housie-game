@@ -7,7 +7,7 @@ import { HostEngine } from './hostEngine.js';
 import { getPeerOptions } from './peerConfig.js';
 
 export class RoomSession {
-  constructor({ isHost, player, desiredCards = 1, roomCode = null, onState, onCards, onNumberCalled, onToast, onClaimResult, onDisconnect }) {
+  constructor({ isHost, player, desiredCards = 1, roomCode = null, onState, onCards, onNumberCalled, onToast, onClaimResult, onFullAlert, onDisconnect }) {
     this.isHost = isHost;
     this.player = player;
     this.desiredCards = desiredCards;
@@ -17,6 +17,7 @@ export class RoomSession {
     this.onNumberCalled = onNumberCalled;
     this.onToast = onToast;
     this.onClaimResult = onClaimResult;
+    this.onFullAlert = onFullAlert;
     this.onDisconnect = onDisconnect;
 
     this.peer = null;
@@ -65,6 +66,9 @@ export class RoomSession {
         break;
       case 'toast':
         this.onToast?.(msg.text);
+        break;
+      case 'full_alert':
+        this.onFullAlert?.(msg.playerName);
         break;
       default:
         break;
