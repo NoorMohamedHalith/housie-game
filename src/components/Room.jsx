@@ -76,9 +76,9 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 pb-24">
+    <div className="min-h-screen bg-blue-50 pb-24">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 bg-ekta-navy/95 backdrop-blur border-b border-ekta-gold/40 px-4 py-2.5">
+      <header className="sticky top-0 z-30 bg-ekta-navy/95 backdrop-blur border-b border-ekta-gold/50 px-4 py-2.5 shadow">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-base tracking-widest">

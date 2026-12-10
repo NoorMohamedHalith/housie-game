@@ -5,13 +5,13 @@ import { formatCoins } from '../lib/prize.js';
 
 export function PrizePanel({ poolUnits, prizeAmounts, prizes }) {
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4">
+    <div className="bg-white border border-blue-200 rounded-2xl p-3 sm:p-4 shadow-sm">
       <div className="flex items-center justify-between mb-2.5">
-        <div className="flex items-center gap-2 text-amber-300 font-bold text-sm">
-          <Trophy className="w-4 h-4" />
+        <div className="flex items-center gap-2 text-ekta-blue font-bold text-sm">
+          <Trophy className="w-4 h-4 text-amber-500" />
           <span>Prize Pool</span>
         </div>
-        <span className="text-sm font-black text-amber-400">
+        <span className="text-sm font-black text-ekta-navy">
           {formatCoins(poolUnits || 0)} Coins
         </span>
       </div>
@@ -31,16 +31,16 @@ export function PrizePanel({ poolUnits, prizeAmounts, prizes }) {
               key={pType}
               className={`rounded-xl p-2 border text-xs ${
                 p?.status === 'won'
-                  ? 'bg-emerald-950/50 border-emerald-700/50'
+                  ? 'bg-emerald-50 border-emerald-300'
                   : p?.status === 'pending'
-                  ? 'bg-amber-950/50 border-amber-500/60'
-                  : 'bg-slate-800/60 border-slate-700/60'
+                  ? 'bg-amber-50 border-amber-400'
+                  : 'bg-blue-50/60 border-blue-200'
               }`}
             >
-              <div className="font-bold text-slate-200">{PRIZE_LABELS[pType]}</div>
-              <div className="text-amber-300 font-semibold">{amount} 🪙</div>
+              <div className="font-bold text-ekta-navy">{PRIZE_LABELS[pType]}</div>
+              <div className="text-ekta-blue font-semibold">{amount} 🪙</div>
               {winners.length > 0 && (
-                <div className="text-[11px] text-emerald-300 truncate mt-0.5">
+                <div className="text-[11px] text-emerald-700 font-semibold truncate mt-0.5">
                   {winners.map((w) => w.playerName).join(', ')}
                 </div>
               )}

@@ -32,7 +32,7 @@ export function CallerPanel({
   const calledSet = new Set(calledNumbers);
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-lg">
+    <div className="bg-white border border-blue-200 rounded-2xl p-3 sm:p-4 shadow-sm">
       <div className="flex items-center justify-between gap-3">
         {/* Current Number Circle */}
         <div className="flex items-center gap-3">
@@ -42,7 +42,7 @@ export function CallerPanel({
             </span>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
+            <div className="text-xs uppercase tracking-wider text-slate-500 font-semibold">
               {phase === 'verifying'
                 ? '🔍 Verifying claim…'
                 : paused
@@ -53,13 +53,13 @@ export function CallerPanel({
                 ? 'Game Ended'
                 : `Called: ${calledNumbers.length}/90`}
             </div>
-            <div className="text-sm font-medium text-amber-200 mt-0.5 max-w-[200px] truncate">
+            <div className="text-sm font-semibold text-ekta-blue mt-0.5 max-w-[200px] truncate">
               {currentNumber ? getTamilCall(currentNumber) : 'Ready for family game'}
             </div>
             {phase === 'playing' && !paused && (
-              <div className="w-32 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1.5">
+              <div className="w-32 h-1.5 bg-blue-100 rounded-full overflow-hidden mt-1.5">
                 <div
-                  className="h-full bg-amber-400 transition-all duration-100"
+                  className="h-full bg-ekta-blue transition-all duration-100"
                   style={{ width: `${Math.round(progress * 100)}%` }}
                 />
               </div>
@@ -74,8 +74,8 @@ export function CallerPanel({
             onClick={onToggleCallerMute}
             className={`p-2.5 rounded-xl border ${
               callerMuted
-                ? 'bg-red-950/60 border-red-700/50 text-red-300'
-                : 'bg-slate-800 border-slate-700 text-amber-300'
+                ? 'bg-red-50 border-red-300 text-red-600'
+                : 'bg-blue-50 border-blue-200 text-ekta-blue'
             }`}
             title={callerMuted ? 'Unmute Tamil Caller' : 'Mute Tamil Caller'}
           >
@@ -84,7 +84,7 @@ export function CallerPanel({
           <button
             type="button"
             onClick={() => setShowBoard((v) => !v)}
-            className="p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700"
+            className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-ekta-navy hover:bg-blue-100"
             title="1-90 Master Board"
           >
             <Grid className="w-5 h-5" />
@@ -94,12 +94,12 @@ export function CallerPanel({
 
       {/* Last 5 strip */}
       {last5.length > 0 && (
-        <div className="flex items-center gap-1.5 mt-3 pt-2.5 border-t border-slate-800/80 overflow-x-auto">
-          <span className="text-[11px] uppercase tracking-wider text-slate-400 mr-1">Last 5:</span>
+        <div className="flex items-center gap-1.5 mt-3 pt-2.5 border-t border-blue-100 overflow-x-auto">
+          <span className="text-[11px] uppercase tracking-wider text-slate-500 mr-1">Last 5:</span>
           {last5.map((n) => (
             <span
               key={n}
-              className="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-200 text-xs font-bold"
+              className="px-2.5 py-0.5 rounded-full bg-blue-100 text-ekta-navy text-xs font-bold"
             >
               {n}
             </span>
@@ -109,16 +109,16 @@ export function CallerPanel({
 
       {/* Expandable 1-90 Master Board */}
       {showBoard && (
-        <div className="mt-3 pt-3 border-t border-slate-800 grid grid-cols-10 gap-1">
+        <div className="mt-3 pt-3 border-t border-blue-100 grid grid-cols-10 gap-1">
           {Array.from({ length: 90 }, (_, i) => i + 1).map((n) => (
             <div
               key={n}
               className={`h-7 rounded flex items-center justify-center text-xs font-bold ${
                 n === currentNumber
-                  ? 'bg-amber-400 text-slate-950 ring-2 ring-white'
+                  ? 'bg-amber-400 text-slate-950 ring-2 ring-ekta-navy'
                   : calledSet.has(n)
-                  ? 'bg-ekta-blue text-amber-200'
-                  : 'bg-slate-800/60 text-slate-500'
+                  ? 'bg-ekta-blue text-white'
+                  : 'bg-blue-50 text-slate-400'
               }`}
             >
               {n}

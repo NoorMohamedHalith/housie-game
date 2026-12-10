@@ -17,7 +17,7 @@ export function VoiceBar({ isMuted, onSpeakStart, onSpeakEnd }) {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/90 backdrop-blur border-t border-slate-800 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-blue-200 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div className="max-w-3xl mx-auto flex items-center justify-center">
         <button
           type="button"

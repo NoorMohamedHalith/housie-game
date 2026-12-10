@@ -3,9 +3,9 @@ import { Users, Mic, MicOff } from 'lucide-react';
 
 export function Players({ players, hostId, isHost, onTogglePlayerMute }) {
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4">
-      <div className="flex items-center gap-2 text-slate-200 font-bold text-sm mb-2.5">
-        <Users className="w-4 h-4 text-amber-400" />
+    <div className="bg-white border border-blue-200 rounded-2xl p-3 sm:p-4 shadow-sm">
+      <div className="flex items-center gap-2 text-ekta-navy font-bold text-sm mb-2.5">
+        <Users className="w-4 h-4 text-ekta-blue" />
         <span>Players ({players.length}/50)</span>
       </div>
 
@@ -15,15 +15,15 @@ export function Players({ players, hostId, isHost, onTogglePlayerMute }) {
             key={p.id}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs ${
               p.speaking
-                ? 'bg-emerald-950/60 border-emerald-400 text-emerald-200 animate-pulse'
-                : 'bg-slate-800/80 border-slate-700 text-slate-200'
+                ? 'bg-emerald-50 border-emerald-400 text-emerald-800 animate-pulse'
+                : 'bg-blue-50 border-blue-200 text-ekta-navy'
             }`}
           >
             <span className="font-semibold">
               {p.name}
-              {p.id === hostId && <span className="text-amber-400 ml-1">(Host)</span>}
+              {p.id === hostId && <span className="text-ekta-blue ml-1">(Host)</span>}
             </span>
-            <span className="text-slate-400">· {p.cardCount}c</span>
+            <span className="text-slate-500">· {p.cardCount}c</span>
             {isHost && p.id !== hostId && (
               <button
                 type="button"
