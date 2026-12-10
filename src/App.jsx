@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PRIZE_LABELS } from './lib/constants.js';
-import { getProfile, saveProfileName } from './lib/profile.js';
+import { getProfile, loginProfile, logoutProfile, saveProfileName } from './lib/profile.js';
 import { uid } from './lib/random.js';
 import { checkForAppUpdate } from './lib/updater.js';
 import { RoomSession } from './net/session.js';
 import { wallet } from './wallet/index.js';
 import { Home } from './components/Home.jsx';
+import { Login } from './components/Login.jsx';
 import { Room } from './components/Room.jsx';
 import { Toasts } from './components/Toasts.jsx';
 
@@ -105,7 +106,14 @@ export default function App() {
         </div>
       )}
       <Toasts toasts={toasts} />
-      {roomState && sessionRef.current ? (
+      {!player?.loggedIn ? (
+        <Login
+          onLogin={(name) => {
+            setPlayer(loginProfile(name));
+            refreshBalance();
+          }}
+        />
+      ) : roomState && sessionRef.current ? (
         <Room
           session={sessionRef.current}
           player={player}
@@ -121,6 +129,10 @@ export default function App() {
           player={player}
           balanceUnits={balanceUnits}
           onSaveName={(name) => setPlayer(saveProfileName(name))}
+          onLogout={() => {
+            logoutProfile();
+            setPlayer(getProfile());
+          }}
           onCreateRoom={(desiredCards) => startSession({ host: true, desiredCards })}
           onJoinRoom={(code, desiredCards) => startSession({ host: false, code, desiredCards })}
         />

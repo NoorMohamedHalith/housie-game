@@ -10,15 +10,27 @@ export function getProfileKey() {
 export function getProfile() {
   const suffix = getProfileKey();
   const key = `housie_profile_${suffix}`;
-  let profile = readJSON(key, null);
-  if (!profile) {
-    profile = {
-      id: uid('player'),
-      name: suffix === 'default' ? 'Player' : `Player ${suffix}`
-    };
-    writeJSON(key, profile);
-  }
+  return readJSON(key, null);
+}
+
+export function loginProfile(name) {
+  const suffix = getProfileKey();
+  const key = `housie_profile_${suffix}`;
+  const existing = readJSON(key, null);
+  const profile = existing
+    ? { ...existing, name: name.trim() || existing.name, loggedIn: true }
+    : { id: uid('player'), name: name.trim() || 'Player', loggedIn: true };
+  writeJSON(key, profile);
   return profile;
+}
+
+export function logoutProfile() {
+  const suffix = getProfileKey();
+  const key = `housie_profile_${suffix}`;
+  const existing = readJSON(key, null);
+  if (existing) {
+    writeJSON(key, { ...existing, loggedIn: false });
+  }
 }
 
 export function saveProfileName(name) {

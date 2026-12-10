@@ -3,7 +3,7 @@ import { Coins, Plus, LogIn, Sparkles } from 'lucide-react';
 import { CARD_COST_COINS } from '../lib/constants.js';
 import { formatCoins } from '../lib/prize.js';
 
-export function Home({ player, balanceUnits, onSaveName, onCreateRoom, onJoinRoom }) {
+export function Home({ player, balanceUnits, onSaveName, onLogout, onCreateRoom, onJoinRoom }) {
   const [name, setName] = useState(player.name);
   const [desiredCards, setDesiredCards] = useState(1);
   const [roomCode, setRoomCode] = useState('');
@@ -68,10 +68,21 @@ export function Home({ player, balanceUnits, onSaveName, onCreateRoom, onJoinRoo
             <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
               Your Wallet
             </span>
-            <span className="flex items-center gap-1.5 text-amber-300 font-black text-lg">
-              <Coins className="w-5 h-5 text-amber-400" />
-              {formatCoins(balanceUnits)}
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="flex items-center gap-1.5 text-amber-300 font-black text-lg">
+                <Coins className="w-5 h-5 text-amber-400" />
+                {formatCoins(balanceUnits)}
+              </span>
+              {onLogout && (
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="text-[11px] px-2 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white"
+                >
+                  Logout
+                </button>
+              )}
+            </div>
           </div>
 
           <div>

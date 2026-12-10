@@ -2,7 +2,7 @@ export const APP_VERSION = '1.0.0';
 export const GITHUB_REPO = import.meta.env?.VITE_GITHUB_REPO || '';
 
 export const CARD_COST_COINS = 5;
-export const STARTING_COINS = 100;
+export const STARTING_COINS = 5000;
 export const UNITS_PER_COIN = 100;
 export const MAX_CARDS_PER_PLAYER = 2;
 export const MAX_PLAYERS = 50;
