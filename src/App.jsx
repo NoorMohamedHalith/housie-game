@@ -95,13 +95,8 @@ export default function App() {
     if (!updateInfo?.downloadUrl || updating) return;
     setUpdating(true);
     addToast(`Downloading ${updateInfo.version}…`);
-    try {
-      window.open(updateInfo.downloadUrl, '_system');
-    } catch {
-      window.location.href = updateInfo.downloadUrl;
-    } finally {
-      setTimeout(() => setUpdating(false), 2000);
-    }
+    window.location.href = updateInfo.downloadUrl;
+    setTimeout(() => setUpdating(false), 3000);
   };
 
   return (
