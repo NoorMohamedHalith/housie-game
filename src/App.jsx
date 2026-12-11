@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PRIZE_LABELS } from './lib/constants.js';
-import { playWinAlert, unlockAudio } from './lib/caller.js';
+import { playBogeySound, playKeenSound, playWinAlert, unlockAudio } from './lib/caller.js';
 import { getProfile, loginProfile, logoutProfile, saveProfileName } from './lib/profile.js';
 import { uid } from './lib/random.js';
 import { RoomSession } from './net/session.js';
@@ -64,8 +64,10 @@ export default function App() {
           if (res.status === 'incomplete') {
             addToast(`${PRIZE_LABELS[res.prizeType]} is not complete yet (no penalty).`);
           } else if (res.status === 'bogey') {
+            playBogeySound();
             addToast(`BOGEY! Uncalled number ${res.invalidNumber} was folded.`);
           } else if (res.status === 'valid') {
+            playKeenSound();
             addToast(`${PRIZE_LABELS[res.prizeType]} claim accepted!`);
           }
         },
