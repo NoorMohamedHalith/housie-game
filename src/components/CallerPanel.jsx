@@ -34,10 +34,10 @@ export function CallerPanel({
   return (
     <div className="bg-white border border-blue-200 rounded-2xl p-3 sm:p-4 shadow-sm">
       <div className="flex items-center justify-between gap-2">
-        {/* Current Number Circle */}
+        {/* Current Number Tile (Sandal/Cream Coin) */}
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          <div className="shrink-0 relative w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-ekta-navy border-4 border-ekta-gold flex items-center justify-center shadow-inner">
-            <span className="text-2xl sm:text-3xl font-black text-amber-300">
+          <div className="shrink-0 relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#f5e6b3] border-2 border-amber-700/50 flex items-center justify-center shadow-md">
+            <span className="text-2xl sm:text-3xl font-black text-slate-950">
               {currentNumber ?? '--'}
             </span>
           </div>
@@ -107,23 +107,27 @@ export function CallerPanel({
         </div>
       )}
 
-      {/* Expandable 1-90 Master Board */}
+      {/* Expandable 1-90 Ekta Master Board (Yellow grid, Blue circles, Sandal tiles when called) */}
       {showBoard && (
-        <div className="mt-3 pt-3 border-t border-blue-100 grid grid-cols-10 gap-1">
-          {Array.from({ length: 90 }, (_, i) => i + 1).map((n) => (
-            <div
-              key={n}
-              className={`h-7 rounded flex items-center justify-center text-xs font-bold ${
-                n === currentNumber
-                  ? 'bg-amber-400 text-slate-950 ring-2 ring-ekta-navy'
-                  : calledSet.has(n)
-                  ? 'bg-ekta-blue text-white'
-                  : 'bg-blue-50 text-slate-400'
-              }`}
-            >
-              {n}
-            </div>
-          ))}
+        <div className="mt-3 p-2 rounded-xl bg-yellow-300 border-4 border-ekta-navy grid grid-cols-10 gap-1 shadow-inner">
+          {Array.from({ length: 90 }, (_, i) => i + 1).map((n) => {
+            const isCurrent = n === currentNumber;
+            const isCalled = calledSet.has(n);
+            return (
+              <div
+                key={n}
+                className={`h-7 sm:h-8 flex items-center justify-center text-xs font-black transition ${
+                  isCurrent
+                    ? 'rounded-md bg-[#f5e6b3] text-slate-950 ring-2 ring-red-600 shadow-md scale-105'
+                    : isCalled
+                    ? 'rounded-md bg-[#f5e6b3] text-slate-950 border border-amber-700/40 shadow-sm'
+                    : 'rounded-full bg-ekta-blue text-white/90 shadow-inner'
+                }`}
+              >
+                {n}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
