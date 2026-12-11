@@ -177,6 +177,8 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
               isBogey={bogeySet.has(card.id)}
               prizes={state.prizes}
               phase={state.phase}
+              canRemove={state.phase === 'lobby' && idx > 0}
+              onRemove={() => session.send({ type: 'remove_extra_card' })}
             />
           ))}
         </div>

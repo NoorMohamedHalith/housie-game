@@ -165,6 +165,27 @@ export class HostEngine {
     return { ok: true, card };
   }
 
+  removeExtraCard(playerId) {
+    if (this.phase !== 'lobby') return { ok: false, error: 'Can only remove cards in lobby' };
+    const player = this.players.get(playerId);
+    if (!player || player.cards.length <= 1) return { ok: false, error: 'Must keep at least 1 card' };
+
+    const removed = player.cards.pop();
+    const refund = coinsToUnits(CARD_COST_COINS);
+    player.spentUnits = Math.max(0, player.spentUnits - refund);
+
+    this.onSendToPlayer?.(playerId, {
+      type: 'wallet_op',
+      op: 'credit',
+      units: refund,
+      txId: `remove_${this.roomCode}_${playerId}_${removed.id}`,
+      meta: { reason: `Refunded 2nd card in room ${this.roomCode}` }
+    });
+    this.onSendToPlayer?.(playerId, { type: 'cards', cards: player.cards });
+    this.broadcastState();
+    return { ok: true };
+  }
+
   leavePlayer(playerId) {
     const player = this.players.get(playerId);
     if (!player) return;

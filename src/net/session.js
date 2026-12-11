@@ -168,6 +168,9 @@ export class RoomSession {
         case 'buy_extra_card':
           this.engine.buyExtraCard(boundPlayerId);
           break;
+        case 'remove_extra_card':
+          this.engine.removeExtraCard(boundPlayerId);
+          break;
         case 'claim':
           this.engine.submitClaim({
             playerId: boundPlayerId,
@@ -281,6 +284,9 @@ export class RoomSession {
       switch (msg.type) {
         case 'buy_extra_card':
           this.engine.buyExtraCard(this.player.id);
+          break;
+        case 'remove_extra_card':
+          this.engine.removeExtraCard(this.player.id);
           break;
         case 'claim':
           this.engine.submitClaim({

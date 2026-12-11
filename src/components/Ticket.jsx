@@ -1,7 +1,7 @@
 import React from 'react';
 import { PRIZE_LABELS, PRIZE_TYPES } from '../lib/constants.js';
 
-export function Ticket({ card, index, foldedSet, onToggleFold, onClaim, isBogey, prizes, phase }) {
+export function Ticket({ card, index, foldedSet, onToggleFold, onClaim, isBogey, prizes, phase, canRemove, onRemove }) {
   const canPlay = phase === 'playing' || phase === 'verifying';
 
   const handleCellClick = (num) => {
@@ -18,9 +18,21 @@ export function Ticket({ card, index, foldedSet, onToggleFold, onClaim, isBogey,
         <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
           Ekta Card #{index + 1}
         </span>
-        <span className="text-[11px] text-blue-200 font-mono">
-          Folded: {foldedSet.size}/15
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] text-blue-200 font-mono">
+            Folded: {foldedSet.size}/15
+          </span>
+          {canRemove && (
+            <button
+              type="button"
+              onClick={onRemove}
+              className="w-5 h-5 rounded-full bg-red-500 hover:bg-red-400 text-white text-xs font-black flex items-center justify-center shadow"
+              title="Remove 2nd card (refund 5 coins)"
+            >
+              ✕
+            </button>
+          )}
+        </div>
       </div>
 
       {/* 3x9 Checkered Grid */}
