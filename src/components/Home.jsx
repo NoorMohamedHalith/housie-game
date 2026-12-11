@@ -139,19 +139,19 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
             <label className="block text-xs text-slate-600 font-semibold mb-1.5">
               Cards &amp; Price ({cardCostCoins} Coins/card)
             </label>
-            <div className="grid grid-cols-2 gap-2 mb-2">
-              {[1, 2].map((cnt) => (
+            <div className="grid grid-cols-3 gap-2 mb-2">
+              {[1, 2, 3].map((cnt) => (
                 <button
                   key={cnt}
                   type="button"
                   onClick={() => setDesiredCards(cnt)}
-                  className={`py-2 rounded-xl font-bold text-sm border transition ${
+                  className={`py-2 rounded-xl font-bold text-xs sm:text-sm border transition ${
                     desiredCards === cnt
                       ? 'bg-ekta-blue text-white border-ekta-blue shadow'
                       : 'bg-white text-ekta-navy border-blue-200 hover:border-ekta-blue'
                   }`}
                 >
-                  {cnt} Card{cnt > 1 ? 's' : ''} ({cnt * cardCostCoins} 🪙)
+                  {cnt} Card{cnt > 1 ? 's' : ''} ({cnt * cardCostCoins}🪙)
                 </button>
               ))}
             </div>

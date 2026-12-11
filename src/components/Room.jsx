@@ -16,6 +16,7 @@ import { VoiceBar } from './VoiceBar.jsx';
 export function Room({ session, player, isHost, state, cards, balanceUnits, onLeave, onToast }) {
   const [callerMuted, setCallerMuted] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [nightMode, setNightMode] = useState(false);
   const [foldsByCard, setFoldsByCard] = useState(() =>
     readJSON(`housie_folds_${state.roomCode}_${player.id}`, {})
   );
@@ -115,7 +116,7 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
   };
 
   return (
-    <div className="min-h-screen bg-blue-50 pb-24">
+    <div className={`min-h-screen pb-24 transition-colors ${nightMode ? 'bg-slate-950 text-slate-100' : 'bg-blue-50'}`}>
       {/* Top Bar */}
       <header className="sticky top-0 z-30 bg-ekta-navy/95 backdrop-blur border-b border-ekta-gold/50 px-4 py-2.5 shadow">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
@@ -151,6 +152,14 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setNightMode((n) => !n)}
+              className="px-2 py-1 rounded-xl text-xs font-bold border bg-slate-900/80 border-slate-700 text-amber-300"
+              title="Toggle Night Mode"
+            >
+              {nightMode ? '☀️' : '🌙'}
+            </button>
             <button
               type="button"
               onClick={() => setShowHint((h) => !h)}
@@ -226,15 +235,15 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
           prizes={state.prizes}
         />
 
-        {/* Lobby: Buy 2nd card */}
-        {state.phase === 'lobby' && cards.length < 2 && (
+        {/* Lobby: Buy extra card (up to 3) */}
+        {state.phase === 'lobby' && cards.length < 3 && (
           <button
             type="button"
             onClick={() => session.send({ type: 'buy_extra_card' })}
             className="w-full py-2.5 rounded-2xl bg-slate-900 border border-amber-400/40 text-amber-300 font-bold text-sm flex items-center justify-center gap-2 hover:bg-slate-800"
           >
             <PlusCircle className="w-4 h-4" />
-            Buy 2nd Ekta Card (5 Gold Coins)
+            Buy Card #{cards.length + 1} ({state.cardCostCoins || 5} Gold Coins)
           </button>
         )}
 

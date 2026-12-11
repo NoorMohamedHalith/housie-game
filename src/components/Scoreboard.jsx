@@ -7,7 +7,7 @@ export function Scoreboard({ players, isHost, onRematch, onLeave }) {
   return (
     <div className="bg-white border-2 border-ekta-blue rounded-2xl p-4 shadow-xl">
       <div className="flex items-center justify-between gap-2 mb-3">
-        <h2 className="text-lg font-black text-ekta-navy">Final Scoreboard</h2>
+        <h2 className="text-lg font-black text-ekta-navy">🏆 Final Leaderboard</h2>
         <div className="flex items-center gap-2">
           {isHost && (
             <button

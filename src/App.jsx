@@ -73,6 +73,9 @@ export default function App() {
         },
         onFullAlert: (winnerName) => {
           playWinAlert();
+          if (typeof navigator !== 'undefined' && navigator.vibrate) {
+            navigator.vibrate([80, 40, 80, 40, 120]);
+          }
           setFullWinner(winnerName);
           setTimeout(() => setFullWinner(null), 1000);
         },
