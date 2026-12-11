@@ -471,4 +471,41 @@ export class HostEngine {
     this.onToast?.(`Game ended: ${reason}`);
     this.broadcastState();
   }
+
+  rematch() {
+    this._clearTimers();
+    this.phase = 'lobby';
+    this.paused = false;
+    this.drawOrder = [];
+    this.calledNumbers = [];
+    this.currentNumber = null;
+    this.nextDrawAt = null;
+    this.prizes = this._initPrizes();
+    this.bogeyCards.clear();
+
+    for (const player of this.players.values()) {
+      if (!player.connected) {
+        this.players.delete(player.id);
+        continue;
+      }
+      const count = player.cards.length || 1;
+      const cards = Array.from({ length: count }, () => generateTicket());
+      const spentUnits = count * coinsToUnits(CARD_COST_COINS);
+      player.cards = cards;
+      player.spentUnits = spentUnits;
+      player.wonUnits = 0;
+
+      this.onSendToPlayer?.(player.id, {
+        type: 'wallet_op',
+        op: 'debit',
+        units: spentUnits,
+        txId: `rematch_${this.roomCode}_${player.id}_${cards.map((c) => c.id).join('_')}`,
+        meta: { reason: `Rematch ${count} card(s) in room ${this.roomCode}` }
+      });
+      this.onSendToPlayer?.(player.id, { type: 'cards', cards });
+    }
+
+    this.onToast?.('Rematch ready! Host can press Start Game.');
+    this.broadcastState();
+  }
 }

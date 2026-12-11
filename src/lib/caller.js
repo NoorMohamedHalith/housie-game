@@ -155,16 +155,17 @@ export async function speakNumber(n, { muted = false, onDuckStart, onDuckEnd } =
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const voices = window.speechSynthesis.getVoices();
-      const hasTamil = voices.some((v) => v.lang?.toLowerCase().startsWith('ta'));
+      const tamilVoice = voices.find((v) => v.lang?.toLowerCase().startsWith('ta'));
 
       await new Promise((resolve) => {
-        const utter = new SpeechSynthesisUtterance(hasTamil ? tamilText : englishText);
-        utter.lang = hasTamil ? 'ta-IN' : 'en-IN';
+        const utter = new SpeechSynthesisUtterance(tamilText);
+        utter.lang = 'ta-IN';
+        if (tamilVoice) utter.voice = tamilVoice;
         utter.volume = 1.0;
         utter.rate = 0.95;
         utter.onend = resolve;
         utter.onerror = resolve;
-        setTimeout(resolve, 4000);
+        setTimeout(resolve, 4500);
         window.speechSynthesis.speak(utter);
       });
     }

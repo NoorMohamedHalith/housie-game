@@ -1,20 +1,31 @@
 import React from 'react';
 import { formatCoins } from '../lib/prize.js';
 
-export function Scoreboard({ players, onLeave }) {
+export function Scoreboard({ players, isHost, onRematch, onLeave }) {
   const sorted = [...players].sort((a, b) => b.netUnits - a.netUnits);
 
   return (
     <div className="bg-white border-2 border-ekta-blue rounded-2xl p-4 shadow-xl">
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between gap-2 mb-3">
         <h2 className="text-lg font-black text-ekta-navy">Final Scoreboard</h2>
-        <button
-          type="button"
-          onClick={onLeave}
-          className="px-4 py-1.5 rounded-xl bg-ekta-blue hover:bg-ekta-navy text-white font-bold text-sm"
-        >
-          Back to Home
-        </button>
+        <div className="flex items-center gap-2">
+          {isHost && (
+            <button
+              type="button"
+              onClick={onRematch}
+              className="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow"
+            >
+              Rematch
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onLeave}
+            className="px-4 py-1.5 rounded-xl bg-ekta-blue hover:bg-ekta-navy text-white font-bold text-sm"
+          >
+            Back to Home
+          </button>
+        </div>
       </div>
 
       <div className="overflow-x-auto">

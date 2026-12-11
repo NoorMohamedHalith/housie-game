@@ -124,7 +124,15 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
         )}
 
         {state.phase === 'ended' ? (
-          <Scoreboard players={state.players} onLeave={onLeave} />
+          <Scoreboard
+            players={state.players}
+            isHost={isHost}
+            onRematch={() => {
+              setFoldsByCard({});
+              session.send({ type: 'rematch' });
+            }}
+            onLeave={onLeave}
+          />
         ) : (
           <CallerPanel
             currentNumber={state.currentNumber}

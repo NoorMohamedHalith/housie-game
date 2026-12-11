@@ -302,6 +302,9 @@ export class RoomSession {
         case 'end_game':
           this.engine.endGame();
           break;
+        case 'rematch':
+          this.engine.rematch();
+          break;
         case 'set_interval':
           this.engine.setCallInterval(msg.sec);
           break;
