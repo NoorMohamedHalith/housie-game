@@ -1,13 +1,11 @@
 import React from 'react';
 import { PRIZE_LABELS, PRIZE_TYPES } from '../lib/constants.js';
-import { playFoldSound } from '../lib/caller.js';
 
 export function Ticket({ card, index, foldedSet, onToggleFold, onClaim, isBogey, prizes, phase }) {
   const canPlay = phase === 'playing' || phase === 'verifying';
 
   const handleCellClick = (num) => {
     if (!num || isBogey) return;
-    playFoldSound();
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       navigator.vibrate(15);
     }
@@ -30,15 +28,16 @@ export function Ticket({ card, index, foldedSet, onToggleFold, onClaim, isBogey,
         {card.grid.map((row, rIdx) =>
           row.map((num, cIdx) => {
             const isCheckered = (rIdx + cIdx) % 2 === 0;
+            const isPinkAccent = (rIdx * 9 + cIdx) % 7 === 0;
             const isFolded = num !== null && foldedSet.has(num);
 
             if (num === null) {
               return (
                 <div
                   key={`${rIdx}-${cIdx}`}
-                  className={`h-11 sm:h-14 rounded-md ${
-                    isCheckered ? 'bg-blue-100/90' : 'bg-white/95'
-                  } opacity-75`}
+                  className={`h-14 sm:h-16 rounded-md border border-[#0b2559]/30 ${
+                    isPinkAccent ? 'bg-rose-100/80' : isCheckered ? 'bg-sky-200/90' : 'bg-white'
+                  } opacity-85`}
                 />
               );
             }
@@ -49,8 +48,8 @@ export function Ticket({ card, index, foldedSet, onToggleFold, onClaim, isBogey,
                 type="button"
                 disabled={isBogey}
                 onClick={() => handleCellClick(num)}
-                className={`relative h-14 sm:h-16 rounded-lg flex items-center justify-center font-black text-2xl sm:text-3xl select-none transition-transform active:scale-95 overflow-hidden ${
-                  isCheckered ? 'bg-blue-50 text-ekta-navy' : 'bg-white text-ekta-navy'
+                className={`relative h-14 sm:h-16 rounded-md border border-[#0b2559]/40 flex items-center justify-center font-black text-2xl sm:text-3xl select-none transition-transform active:scale-95 overflow-hidden ${
+                  isPinkAccent ? 'bg-rose-50 text-[#0b2559]' : isCheckered ? 'bg-sky-100 text-[#0b2559]' : 'bg-white text-[#0b2559]'
                 }`}
               >
                 {isFolded && (

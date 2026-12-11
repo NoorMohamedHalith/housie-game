@@ -107,21 +107,21 @@ export function CallerPanel({
         </div>
       )}
 
-      {/* Expandable 1-90 Ekta Master Board (Yellow grid, Blue circles, Sandal tiles when called) */}
+      {/* Expandable 1-90 Ekta Master Board (Light blue inside, Dark blue frame, Golden Yellow circular tokens) */}
       {showBoard && (
-        <div className="mt-3 p-2 rounded-xl bg-yellow-300 border-4 border-ekta-navy grid grid-cols-10 gap-1 shadow-inner">
+        <div className="mt-3 p-2 rounded-xl bg-sky-100 border-4 border-[#0b2559] grid grid-cols-10 gap-1 shadow-inner">
           {Array.from({ length: 90 }, (_, i) => i + 1).map((n) => {
             const isCurrent = n === currentNumber;
             const isCalled = calledSet.has(n);
             return (
               <div
                 key={n}
-                className={`h-7 sm:h-8 flex items-center justify-center text-xs font-black transition ${
+                className={`h-7 sm:h-8 rounded-full border-2 border-[#0b2559] flex items-center justify-center text-xs font-black transition ${
                   isCurrent
-                    ? 'rounded-md bg-[#f5e6b3] text-slate-950 ring-2 ring-red-600 shadow-md scale-105'
+                    ? 'bg-yellow-300 text-[#0b2559] ring-2 ring-red-600 shadow-md scale-105'
                     : isCalled
-                    ? 'rounded-md bg-[#f5e6b3] text-slate-950 border border-amber-700/40 shadow-sm'
-                    : 'rounded-full bg-ekta-blue text-white/90 shadow-inner'
+                    ? 'bg-[#163d82] text-white shadow-sm'
+                    : 'bg-yellow-400 text-[#0b2559]'
                 }`}
               >
                 {n}
