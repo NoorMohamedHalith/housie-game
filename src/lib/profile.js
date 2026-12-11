@@ -33,11 +33,15 @@ export function logoutProfile() {
   }
 }
 
-export function saveProfileName(name) {
+export function saveProfileName(name, avatar) {
   const suffix = getProfileKey();
   const key = `housie_profile_${suffix}`;
   const profile = getProfile();
-  const updated = { ...profile, name: name.trim() || profile.name };
+  const updated = {
+    ...profile,
+    name: name?.trim() || profile.name,
+    avatar: avatar ?? profile.avatar ?? '🦁'
+  };
   writeJSON(key, updated);
   return updated;
 }

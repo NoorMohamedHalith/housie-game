@@ -16,7 +16,9 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [showHistory, setShowHistory] = useState(false);
   const stats = readJSON(`housie_stats_${getProfileKey()}`, { games: 0, wins: 0 });
+  const history = readJSON(`housie_history_${getProfileKey()}`, []);
 
   const handleNameBlur = () => {
     if (name.trim()) onSaveName(name.trim());
@@ -105,7 +107,23 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
           </div>
 
           <div>
-            <label className="block text-xs text-slate-600 font-semibold mb-1">Display Name</label>
+            <label className="block text-xs text-slate-600 font-semibold mb-1">Display Name &amp; Avatar</label>
+            <div className="flex items-center gap-2 mb-2">
+              {['🦁', '🐯', '🐼', '🦊', '👑'].map((av) => (
+                <button
+                  key={av}
+                  type="button"
+                  onClick={() => onSaveName(name, av)}
+                  className={`w-9 h-9 rounded-xl text-lg flex items-center justify-center border transition ${
+                    (player.avatar || '🦁') === av
+                      ? 'bg-amber-400 border-amber-500 scale-105 shadow'
+                      : 'bg-white border-blue-200'
+                  }`}
+                >
+                  {av}
+                </button>
+              ))}
+            </div>
             <input
               type="text"
               value={name}
@@ -200,9 +218,46 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
           </button>
         </form>
         <div className="mt-3 flex items-center justify-between text-[11px] text-slate-500 font-semibold px-1">
-          <span>Games: {stats.games} · Wins: {stats.wins}</span>
+          <button
+            type="button"
+            onClick={() => setShowHistory(true)}
+            className="underline text-ekta-blue hover:text-ekta-navy"
+          >
+            Games: {stats.games} · Wins: {stats.wins} (History)
+          </button>
           <span>Version v{APP_VERSION}</span>
         </div>
+
+        {showHistory && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+            <div className="w-full max-w-sm bg-white border-2 border-ekta-blue rounded-3xl p-5 shadow-2xl">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-black text-ekta-navy">Match History</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowHistory(false)}
+                  className="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-ekta-blue"
+                >
+                  Close
+                </button>
+              </div>
+              {history.length === 0 ? (
+                <p className="text-xs text-slate-500 text-center py-4">No matches played yet.</p>
+              ) : (
+                <div className="max-h-60 overflow-y-auto space-y-1.5 text-xs">
+                  {history.map((h, i) => (
+                    <div key={i} className="flex items-center justify-between p-2 rounded-xl bg-blue-50/60 border border-blue-100">
+                      <span className="font-bold text-ekta-navy">Room {h.roomCode}</span>
+                      <span className={h.netUnits >= 0 ? 'text-emerald-600 font-bold' : 'text-red-600 font-bold'}>
+                        {h.netUnits >= 0 ? '+' : ''}{formatCoins(h.netUnits)} 🪙
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

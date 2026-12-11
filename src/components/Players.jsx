@@ -20,7 +20,7 @@ export function Players({ players, hostId, isHost, onTogglePlayerMute }) {
             }`}
           >
             <span className="font-semibold">
-              {p.name}
+              {p.avatar || '🦁'} {p.name}
               {p.id === hostId && <span className="text-ekta-blue ml-1">(Host)</span>}
             </span>
             <span className="text-slate-500">· {p.cardCount}c</span>

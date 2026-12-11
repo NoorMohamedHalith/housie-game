@@ -144,9 +144,20 @@ export default function App() {
       )}
       <Toasts toasts={toasts} />
       {fullWinner && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4 pointer-events-none">
-          <div className="bg-white border-4 border-ekta-gold rounded-3xl px-8 py-6 shadow-2xl text-center animate-bounce">
-            <div className="text-3xl mb-1">🎉</div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4 pointer-events-none overflow-hidden">
+          <div className="absolute inset-0 flex justify-around items-start pointer-events-none">
+            {['🎉', '✨', '🎊', '🪙', '🎉', '✨', '🎊', '🪙'].map((emoji, i) => (
+              <span
+                key={i}
+                className="text-3xl animate-bounce"
+                style={{ animationDelay: `${i * 80}ms`, marginTop: `${(i % 3) * 12}%` }}
+              >
+                {emoji}
+              </span>
+            ))}
+          </div>
+          <div className="relative bg-white border-4 border-ekta-gold rounded-3xl px-8 py-6 shadow-2xl text-center animate-bounce">
+            <div className="text-4xl mb-1">🎉</div>
             <div className="text-xs uppercase tracking-widest text-ekta-blue font-black">
               Full House!
             </div>
@@ -186,7 +197,7 @@ export default function App() {
               refreshBalance();
             }
           }}
-          onSaveName={(name) => setPlayer(saveProfileName(name))}
+          onSaveName={(name, avatar) => setPlayer(saveProfileName(name, avatar))}
           onLogout={() => {
             logoutProfile();
             setPlayer(getProfile());

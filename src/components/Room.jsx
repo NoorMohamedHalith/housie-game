@@ -43,6 +43,17 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
       const me = state.players.find((p) => p.id === player.id);
       const won = (me?.wonUnits || 0) > (me?.spentUnits || 0);
       writeJSON(key, { games: prev.games + 1, wins: prev.wins + (won ? 1 : 0) });
+
+      const histKey = `housie_history_${getProfileKey()}`;
+      const hist = readJSON(histKey, []);
+      const netUnits = (me?.wonUnits || 0) - (me?.spentUnits || 0);
+      hist.unshift({
+        roomCode: state.roomCode,
+        netUnits,
+        wonUnits: me?.wonUnits || 0,
+        at: Date.now()
+      });
+      writeJSON(histKey, hist.slice(0, 20));
     } else if (state.phase === 'lobby') {
       statsRecordedRef.current = false;
     }

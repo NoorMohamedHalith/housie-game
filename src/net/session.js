@@ -124,6 +124,7 @@ export class RoomSession {
         this.engine.joinPlayer({
           playerId: this.player.id,
           name: this.player.name,
+          avatar: this.player.avatar,
           desiredCards: this.desiredCards
         });
 
@@ -156,6 +157,7 @@ export class RoomSession {
         const res = this.engine.joinPlayer({
           playerId: msg.playerId,
           name: msg.name,
+          avatar: msg.avatar,
           desiredCards: msg.desiredCards
         });
         if (!res.ok) {
@@ -226,6 +228,7 @@ export class RoomSession {
             type: 'join',
             playerId: this.player.id,
             name: this.player.name,
+            avatar: this.player.avatar,
             desiredCards: this.desiredCards
           });
           resolve(this.roomCode);

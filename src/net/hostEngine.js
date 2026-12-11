@@ -66,6 +66,7 @@ export class HostEngine {
     const playersList = Array.from(this.players.values()).map((p) => ({
       id: p.id,
       name: p.name,
+      avatar: p.avatar || '🦁',
       cardCount: p.cards.length,
       muted: p.muted,
       speaking: p.speaking,
@@ -97,11 +98,12 @@ export class HostEngine {
     this.onBroadcast?.({ type: 'state', state: this.getSnapshot() });
   }
 
-  joinPlayer({ playerId, name, desiredCards = 1 }) {
+  joinPlayer({ playerId, name, avatar, desiredCards = 1 }) {
     const existing = this.players.get(playerId);
     if (existing) {
       existing.connected = true;
       existing.name = name || existing.name;
+      if (avatar) existing.avatar = avatar;
       this.onSendToPlayer?.(playerId, { type: 'cards', cards: existing.cards });
       this.broadcastState();
       return { ok: true, rejoined: true, cards: existing.cards };
@@ -121,6 +123,7 @@ export class HostEngine {
     this.players.set(playerId, {
       id: playerId,
       name: name || 'Player',
+      avatar: avatar || '🦁',
       cards,
       muted: false,
       speaking: false,

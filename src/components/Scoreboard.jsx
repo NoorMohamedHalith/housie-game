@@ -41,7 +41,7 @@ export function Scoreboard({ players, isHost, onRematch, onLeave }) {
           <tbody>
             {sorted.map((p) => (
               <tr key={p.id} className="border-b border-blue-100">
-                <td className="py-2 font-semibold text-ekta-navy">{p.name}</td>
+                <td className="py-2 font-semibold text-ekta-navy">{p.avatar || '🦁'} {p.name}</td>
                 <td className="py-2 text-right text-slate-600">{formatCoins(p.spentUnits)}</td>
                 <td className="py-2 text-right text-ekta-blue font-semibold">{formatCoins(p.wonUnits)}</td>
                 <td
