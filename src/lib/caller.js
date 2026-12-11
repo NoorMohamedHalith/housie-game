@@ -4,6 +4,53 @@ let capTTS = null;
 let capChecked = false;
 let audioCtx = null;
 
+export function unlockAudio() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch {
+    // ignore
+  }
+}
+
+export function playFoldSound() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    // Short crisp paper-fold rustle using filtered noise
+    const sampleRate = audioCtx.sampleRate;
+    const length = Math.floor(sampleRate * 0.09);
+    const buffer = audioCtx.createBuffer(1, length, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.35));
+    }
+
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1800;
+    filter.Q.value = 1.2;
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.45, audioCtx.currentTime);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    src.start();
+  } catch {
+    // ignore audio errors
+  }
+}
+
 function playChime() {
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;

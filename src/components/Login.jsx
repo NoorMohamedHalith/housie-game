@@ -16,7 +16,7 @@ export function Login({ onLogin }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-b from-blue-50 via-white to-blue-100">
+    <div className="h-[100dvh] overflow-hidden flex flex-col items-center justify-center p-4 bg-gradient-to-b from-blue-50 via-white to-blue-100">
       <div className="w-full max-w-md bg-white border-2 border-ekta-blue rounded-3xl p-6 shadow-xl">
         <div className="text-center mb-6">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-ekta-blue text-xs font-bold mb-2">

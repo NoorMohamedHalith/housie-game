@@ -1,11 +1,13 @@
 import React from 'react';
 import { PRIZE_LABELS, PRIZE_TYPES } from '../lib/constants.js';
+import { playFoldSound } from '../lib/caller.js';
 
 export function Ticket({ card, index, foldedSet, onToggleFold, onClaim, isBogey, prizes, phase }) {
   const canPlay = phase === 'playing' || phase === 'verifying';
 
   const handleCellClick = (num) => {
     if (!num || isBogey) return;
+    playFoldSound();
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       navigator.vibrate(15);
     }

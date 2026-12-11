@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PRIZE_LABELS } from './lib/constants.js';
-import { playWinAlert } from './lib/caller.js';
+import { playWinAlert, unlockAudio } from './lib/caller.js';
 import { getProfile, loginProfile, logoutProfile, saveProfileName } from './lib/profile.js';
 import { uid } from './lib/random.js';
 import { checkForAppUpdate } from './lib/updater.js';
@@ -33,6 +33,9 @@ export default function App() {
     checkForAppUpdate().then((info) => {
       if (info) setUpdateInfo(info);
     });
+    const onFirstTap = () => unlockAudio();
+    window.addEventListener('pointerdown', onFirstTap, { once: true });
+    return () => window.removeEventListener('pointerdown', onFirstTap);
   }, [refreshBalance]);
 
   const addToast = useCallback((text) => {
