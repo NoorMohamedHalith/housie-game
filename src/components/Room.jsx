@@ -108,7 +108,7 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
       </header>
 
       {/* Main Content */}
-      <main className="max-w-5xl mx-auto p-2.5 sm:p-4 space-y-3 sm:space-y-4">
+      <main className="max-w-7xl mx-auto p-2.5 sm:p-4 space-y-3">
         {isHost && (
           <HostControls
             phase={state.phase}
@@ -156,8 +156,8 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
           </button>
         )}
 
-        {/* Tickets */}
-        <div className="space-y-4">
+        {/* Tickets (side-by-side on Windows/desktop, stacked on mobile) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {cards.map((card, idx) => (
             <Ticket
               key={card.id}
