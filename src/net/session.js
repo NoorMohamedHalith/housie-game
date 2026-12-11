@@ -233,8 +233,14 @@ export class RoomSession {
 
         conn.on('close', () => {
           if (!this.destroyed) {
-            this._refundIfHostDroppedMidGame();
-            this.onDisconnect?.('Host disconnected from the room.');
+            this.onToast?.('Connection lost. Reconnecting…');
+            setTimeout(() => {
+              if (this.destroyed) return;
+              this._startClient().catch(() => {
+                this._refundIfHostDroppedMidGame();
+                this.onDisconnect?.('Host disconnected from the room.');
+              });
+            }, 2000);
           }
         });
 

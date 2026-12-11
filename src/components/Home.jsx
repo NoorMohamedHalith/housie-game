@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Coins, Plus, LogIn, Sparkles } from 'lucide-react';
+import { Coins, Plus, LogIn, Sparkles, Gift } from 'lucide-react';
 import { APP_VERSION, CARD_COST_COINS } from '../lib/constants.js';
 import { formatCoins } from '../lib/prize.js';
 
-export function Home({ player, balanceUnits, onSaveName, onLogout, onCreateRoom, onJoinRoom }) {
+export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSaveName, onLogout, onCreateRoom, onJoinRoom }) {
   const [name, setName] = useState(player.name);
   const [desiredCards, setDesiredCards] = useState(1);
   const [roomCode, setRoomCode] = useState('');
@@ -74,6 +74,16 @@ export function Home({ player, balanceUnits, onSaveName, onLogout, onCreateRoom,
                 <Coins className="w-5 h-5 text-amber-500" />
                 {formatCoins(balanceUnits)}
               </span>
+              {canClaimBonus && (
+                <button
+                  type="button"
+                  onClick={onClaimBonus}
+                  className="flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black hover:bg-amber-300 shadow-sm"
+                >
+                  <Gift className="w-3 h-3" />
+                  +500
+                </button>
+              )}
               {onLogout && (
                 <button
                   type="button"

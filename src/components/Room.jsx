@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { LogOut, PlusCircle, Coins } from 'lucide-react';
+import { LogOut, PlusCircle, Coins, Share2 } from 'lucide-react';
 import { formatCoins } from '../lib/prize.js';
 import { readJSON, writeJSON } from '../lib/storage.js';
 import { speakNumber } from '../lib/caller.js';
@@ -80,11 +80,31 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
       {/* Top Bar */}
       <header className="sticky top-0 z-30 bg-ekta-navy/95 backdrop-blur border-b border-ekta-gold/50 px-4 py-2.5 shadow">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <img src="./icon.svg" alt="Housie" className="w-8 h-8 rounded-lg shadow" />
             <span className="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-base tracking-widest">
               ROOM {state.roomCode}
             </span>
+            <button
+              type="button"
+              onClick={async () => {
+                const text = `Join my Sparrowverse Housie room! Code: ${state.roomCode}`;
+                if (navigator.share) {
+                  try {
+                    await navigator.share({ title: 'Sparrowverse Housie', text });
+                    return;
+                  } catch {
+                    // fallback to clipboard
+                  }
+                }
+                navigator.clipboard?.writeText(text);
+                onToast(`Copied room code ${state.roomCode}!`);
+              }}
+              className="p-1.5 rounded-xl bg-ekta-blue border border-amber-400/40 text-amber-300 hover:bg-blue-700"
+              title="Share Room Code"
+            >
+              <Share2 className="w-4 h-4" />
+            </button>
             <span className="text-xs text-blue-200 hidden sm:inline">
               {isHost ? 'You are Host' : 'Player'}
             </span>

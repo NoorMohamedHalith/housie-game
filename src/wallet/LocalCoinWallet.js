@@ -76,4 +76,23 @@ export class LocalCoinWallet extends WalletProvider {
   async history() {
     return this._load().txs;
   }
+
+  canClaimDailyBonus() {
+    const data = this._load();
+    const today = new Date().toISOString().slice(0, 10);
+    return data.lastBonusDate !== today;
+  }
+
+  async claimDailyBonus() {
+    const data = this._load();
+    const today = new Date().toISOString().slice(0, 10);
+    if (data.lastBonusDate === today) {
+      return { ok: false, error: 'Already claimed today', balanceUnits: data.balanceUnits };
+    }
+    const bonusUnits = coinsToUnits(500);
+    data.lastBonusDate = today;
+    const res = await this.credit(bonusUnits, `daily_bonus_${today}`, { reason: 'Daily +500 Gold Coins Bonus' });
+    this._save({ ...this._load(), lastBonusDate: today });
+    return res;
+  }
 }

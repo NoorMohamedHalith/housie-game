@@ -175,6 +175,14 @@ export default function App() {
         <Home
           player={player}
           balanceUnits={balanceUnits}
+          canClaimBonus={wallet.canClaimDailyBonus()}
+          onClaimBonus={async () => {
+            const res = await wallet.claimDailyBonus();
+            if (res.ok) {
+              addToast('Claimed +500 Daily Bonus Gold Coins!');
+              refreshBalance();
+            }
+          }}
           onSaveName={(name) => setPlayer(saveProfileName(name))}
           onLogout={() => {
             logoutProfile();
