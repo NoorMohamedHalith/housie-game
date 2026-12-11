@@ -4,11 +4,27 @@ import { formatCoins } from '../lib/prize.js';
 export function Scoreboard({ players, isHost, onRematch, onLeave }) {
   const sorted = [...players].sort((a, b) => b.netUnits - a.netUnits);
 
+  const handleCopy = () => {
+    const lines = ['🏆 Sparrowverse Housie - Final Leaderboard'];
+    sorted.forEach((p, i) => {
+      const sign = p.netUnits > 0 ? '+' : '';
+      lines.push(`${i + 1}. ${p.avatar || '🦁'} ${p.name}: ${sign}${formatCoins(p.netUnits)} 🪙`);
+    });
+    navigator.clipboard?.writeText(lines.join('\n'));
+  };
+
   return (
     <div className="bg-white border-2 border-ekta-blue rounded-2xl p-4 shadow-xl">
-      <div className="flex items-center justify-between gap-2 mb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h2 className="text-lg font-black text-ekta-navy">🏆 Final Leaderboard</h2>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-ekta-blue font-bold text-xs border border-blue-200"
+          >
+            Copy Summary
+          </button>
           {isHost && (
             <button
               type="button"

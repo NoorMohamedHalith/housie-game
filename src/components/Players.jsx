@@ -1,7 +1,7 @@
 import React from 'react';
 import { Users, Mic, MicOff } from 'lucide-react';
 
-export function Players({ players, hostId, isHost, onTogglePlayerMute }) {
+export function Players({ players, hostId, isHost, phase, onTogglePlayerMute, onKickPlayer }) {
   return (
     <div className="bg-white border border-blue-200 rounded-2xl p-3 sm:p-4 shadow-sm">
       <div className="flex items-center gap-2 text-ekta-navy font-bold text-sm mb-2.5">
@@ -25,14 +25,26 @@ export function Players({ players, hostId, isHost, onTogglePlayerMute }) {
             </span>
             <span className="text-slate-500">· {p.cardCount}c</span>
             {isHost && p.id !== hostId && (
-              <button
-                type="button"
-                onClick={() => onTogglePlayerMute(p.id, !p.muted)}
-                className="ml-1 text-slate-400 hover:text-white"
-                title={p.muted ? 'Unmute player' : 'Mute player'}
-              >
-                {p.muted ? <MicOff className="w-3.5 h-3.5 text-red-400" /> : <Mic className="w-3.5 h-3.5" />}
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => onTogglePlayerMute(p.id, !p.muted)}
+                  className="ml-1 text-slate-400 hover:text-white"
+                  title={p.muted ? 'Unmute player' : 'Mute player'}
+                >
+                  {p.muted ? <MicOff className="w-3.5 h-3.5 text-red-400" /> : <Mic className="w-3.5 h-3.5" />}
+                </button>
+                {phase === 'lobby' && (
+                  <button
+                    type="button"
+                    onClick={() => onKickPlayer?.(p.id)}
+                    className="ml-0.5 text-red-500 hover:text-red-400 font-black text-xs"
+                    title="Remove player"
+                  >
+                    ✕
+                  </button>
+                )}
+              </>
             )}
           </div>
         ))}

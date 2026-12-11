@@ -63,6 +63,9 @@ export default function App() {
         onClaimResult: (res) => {
           if (res.status === 'incomplete') {
             addToast(`${PRIZE_LABELS[res.prizeType]} is not complete yet (no penalty).`);
+          } else if (res.status === 'bogey_hold') {
+            playBogeySound();
+            addToast(`Wrong fold (${res.invalidNumber})! Card held for 5 seconds.`);
           } else if (res.status === 'bogey') {
             playBogeySound();
             addToast(`BOGEY! Uncalled number ${res.invalidNumber} was folded.`);

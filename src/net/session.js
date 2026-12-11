@@ -7,11 +7,12 @@ import { HostEngine } from './hostEngine.js';
 import { getPeerOptions } from './peerConfig.js';
 
 export class RoomSession {
-  constructor({ isHost, player, desiredCards = 1, cardCostCoins = 5, roomCode = null, onState, onCards, onNumberCalled, onToast, onClaimResult, onFullAlert, onDisconnect }) {
+  constructor({ isHost, player, desiredCards = 1, cardCostCoins = 5, roomName = '', roomCode = null, onState, onCards, onNumberCalled, onToast, onClaimResult, onFullAlert, onDisconnect }) {
     this.isHost = isHost;
     this.player = player;
     this.desiredCards = desiredCards;
     this.cardCostCoins = cardCostCoins;
+    this.roomName = roomName;
     this.roomCode = roomCode;
     this.onState = onState;
     this.onCards = onCards;
@@ -94,6 +95,7 @@ export class RoomSession {
         this.engine = new HostEngine({
           roomCode: code,
           hostId: this.player.id,
+          roomName: this.roomName,
           cardCostCoins: this.cardCostCoins,
           onBroadcast: (msg) => {
             // Loopback to host UI
@@ -330,6 +332,9 @@ export class RoomSession {
           break;
         case 'set_player_muted':
           this.engine.setPlayerMuted(msg.playerId, msg.muted);
+          break;
+        case 'kick_player':
+          this.engine.kickPlayer(msg.playerId);
           break;
         default:
           break;

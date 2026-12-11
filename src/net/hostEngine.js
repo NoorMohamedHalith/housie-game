@@ -18,9 +18,10 @@ import { generateTicket } from '../lib/ticket.js';
  * Emits events via `onEvent(type, payload)` and `onWalletOp(playerId, op)`.
  */
 export class HostEngine {
-  constructor({ roomCode, hostId, cardCostCoins = CARD_COST_COINS, onBroadcast, onSendToPlayer, onToast }) {
+  constructor({ roomCode, hostId, roomName = '', cardCostCoins = CARD_COST_COINS, onBroadcast, onSendToPlayer, onToast }) {
     this.roomCode = roomCode;
     this.hostId = hostId;
+    this.roomName = roomName;
     this.cardCostCoins = [5, 10, 20, 50].includes(Number(cardCostCoins)) ? Number(cardCostCoins) : CARD_COST_COINS;
     this.onBroadcast = onBroadcast;
     this.onSendToPlayer = onSendToPlayer;
@@ -78,7 +79,9 @@ export class HostEngine {
 
     return {
       roomCode: this.roomCode,
+      roomName: this.roomName,
       hostId: this.hostId,
+      cardCostCoins: this.cardCostCoins,
       phase: this.phase,
       paused: this.paused,
       callIntervalSec: this.callIntervalSec,
@@ -109,14 +112,14 @@ export class HostEngine {
       return { ok: true, rejoined: true, cards: existing.cards };
     }
 
-    if (this.phase !== 'lobby') {
-      return { ok: false, error: 'Game already in progress' };
+    if (this.phase !== 'lobby' && desiredCards > 0) {
+      return { ok: false, error: 'Game already in progress (join as Spectator with 0 cards)' };
     }
     if (this.players.size >= MAX_PLAYERS) {
       return { ok: false, error: 'Room is full (max 50 players)' };
     }
 
-    const count = Math.max(1, Math.min(MAX_CARDS_PER_PLAYER, desiredCards));
+    const count = Math.max(0, Math.min(MAX_CARDS_PER_PLAYER, desiredCards));
     const cards = Array.from({ length: count }, () => generateTicket());
     const spentUnits = count * coinsToUnits(this.cardCostCoins);
 
@@ -210,6 +213,11 @@ export class HostEngine {
       player.speaking = false;
     }
     this.broadcastState();
+  }
+
+  kickPlayer(playerId) {
+    if (this.phase !== 'lobby' || playerId === this.hostId) return;
+    this.leavePlayer(playerId);
   }
 
   setSpeaking(playerId, speaking) {
@@ -360,14 +368,15 @@ export class HostEngine {
     if (this._verifyTimer) clearTimeout(this._verifyTimer);
     this._verifyTimer = setTimeout(() => {
       if (verdict.status === 'bogey') {
-        this.bogeyCards.add(cardId);
-        this.onToast?.(`BOGEY! ${player.name}'s card folded uncalled number ${verdict.invalidNumber}`);
+        // 5-second hold penalty instead of permanent disqualification
+        this.onToast?.(`Wrong fold (${verdict.invalidNumber})! ${player.name}'s card held for 5s.`);
         this.onSendToPlayer?.(playerId, {
           type: 'claim_result',
-          status: 'bogey',
+          status: 'bogey_hold',
           cardId,
           prizeType,
-          invalidNumber: verdict.invalidNumber
+          invalidNumber: verdict.invalidNumber,
+          holdMs: 5000
         });
       } else if (verdict.status === 'incomplete') {
         this.onSendToPlayer?.(playerId, {

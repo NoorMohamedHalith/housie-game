@@ -122,9 +122,22 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
             <img src="./icon.svg" alt="Housie" className="w-8 h-8 rounded-lg shadow" />
-            <span className="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-base tracking-widest">
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText(state.roomCode);
+                onToast(`Copied room code ${state.roomCode}!`);
+              }}
+              className="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-base tracking-widest hover:bg-amber-300"
+              title="Tap to copy room code"
+            >
               ROOM {state.roomCode}
-            </span>
+            </button>
+            {state.roomName && (
+              <span className="text-xs font-bold text-amber-200 hidden md:inline truncate max-w-[140px]">
+                {state.roomName}
+              </span>
+            )}
             <button
               type="button"
               onClick={async () => {
@@ -272,9 +285,11 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
           players={state.players}
           hostId={state.hostId}
           isHost={isHost}
+          phase={state.phase}
           onTogglePlayerMute={(playerId, muted) =>
             session.send({ type: 'set_player_muted', playerId, muted })
           }
+          onKickPlayer={(playerId) => session.send({ type: 'kick_player', playerId })}
         />
       </main>
 

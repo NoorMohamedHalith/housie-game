@@ -17,6 +17,7 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [showHistory, setShowHistory] = useState(false);
+  const [showTutorial, setShowTutorial] = useState(false);
   const stats = readJSON(`housie_stats_${getProfileKey()}`, { games: 0, wins: 0 });
   const history = readJSON(`housie_history_${getProfileKey()}`, []);
 
@@ -225,8 +226,37 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
           >
             Games: {stats.games} · Wins: {stats.wins} (History)
           </button>
-          <span>Version v{APP_VERSION}</span>
+          <button
+            type="button"
+            onClick={() => setShowTutorial(true)}
+            className="underline text-ekta-blue hover:text-ekta-navy"
+          >
+            How to Play
+          </button>
+          <span>v{APP_VERSION}</span>
         </div>
+
+        {showTutorial && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+            <div className="w-full max-w-sm bg-white border-2 border-ekta-blue rounded-3xl p-5 shadow-2xl space-y-3">
+              <h3 className="font-black text-ekta-navy text-lg">How to Play Housie</h3>
+              <ul className="text-xs text-slate-600 space-y-1.5 list-disc pl-4">
+                <li>Buy 1, 2, or 3 Ekta cards and Create or Join a 3-digit room.</li>
+                <li>Tap numbers on your card to fold them when called.</li>
+                <li>Complete any 1 row of 5 numbers and tap <b>Keen</b> (1/3 prize).</li>
+                <li>Complete all 15 numbers and tap <b>Full</b> (2/3 prize).</li>
+                <li>Wrong fold holds your card for 5 seconds!</li>
+              </ul>
+              <button
+                type="button"
+                onClick={() => setShowTutorial(false)}
+                className="w-full py-2.5 rounded-xl bg-ekta-blue text-white font-black text-sm hover:bg-ekta-navy"
+              >
+                Skip
+              </button>
+            </div>
+          </div>
+        )}
 
         {showHistory && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">

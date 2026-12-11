@@ -19,8 +19,11 @@ export function Ticket({ card, index, foldedSet, calledSet, showHint, onToggleFo
           Ekta Card #{index + 1}
         </span>
         <div className="flex items-center gap-2">
+          <span className="text-[11px] text-amber-200 font-bold">
+            {15 - foldedSet.size} left
+          </span>
           <span className="text-[11px] text-blue-200 font-mono">
-            Folded: {foldedSet.size}/15
+            ({foldedSet.size}/15)
           </span>
           {canRemove && (
             <button
