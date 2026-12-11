@@ -206,16 +206,18 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
             onLeave={onLeave}
           />
         ) : (
-          <CallerPanel
-            currentNumber={state.currentNumber}
-            calledNumbers={state.calledNumbers}
-            nextDrawAt={state.nextDrawAt}
-            callIntervalSec={state.callIntervalSec}
-            phase={state.phase}
-            paused={state.paused}
-            callerMuted={callerMuted}
-            onToggleCallerMute={() => setCallerMuted((m) => !m)}
-          />
+          <div className="sticky top-[52px] z-20">
+            <CallerPanel
+              currentNumber={state.currentNumber}
+              calledNumbers={state.calledNumbers}
+              nextDrawAt={state.nextDrawAt}
+              callIntervalSec={state.callIntervalSec}
+              phase={state.phase}
+              paused={state.paused}
+              callerMuted={callerMuted}
+              onToggleCallerMute={() => setCallerMuted((m) => !m)}
+            />
+          </div>
         )}
 
         <PrizePanel
