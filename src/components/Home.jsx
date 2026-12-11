@@ -1,14 +1,22 @@
 import React, { useState } from 'react';
 import { Coins, Plus, LogIn, Sparkles, Gift } from 'lucide-react';
-import { APP_VERSION, CARD_COST_COINS } from '../lib/constants.js';
+import { APP_VERSION } from '../lib/constants.js';
 import { formatCoins } from '../lib/prize.js';
+import { getProfileKey } from '../lib/profile.js';
+import { readJSON } from '../lib/storage.js';
 
 export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSaveName, onLogout, onCreateRoom, onJoinRoom }) {
   const [name, setName] = useState(player.name);
   const [desiredCards, setDesiredCards] = useState(1);
-  const [roomCode, setRoomCode] = useState('');
+  const [cardCostCoins, setCardCostCoins] = useState(5);
+  const [roomCode, setRoomCode] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    const r = new URLSearchParams(window.location.search).get('room') || '';
+    return /^\d{3}$/.test(r) ? r : '';
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const stats = readJSON(`housie_stats_${getProfileKey()}`, { games: 0, wins: 0 });
 
   const handleNameBlur = () => {
     if (name.trim()) onSaveName(name.trim());
@@ -19,7 +27,7 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
     setBusy(true);
     try {
       if (name.trim()) onSaveName(name.trim());
-      await onCreateRoom(desiredCards);
+      await onCreateRoom(desiredCards, cardCostCoins);
     } catch (e) {
       setError(e.message || 'Failed to create room');
     } finally {
@@ -111,9 +119,9 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
 
           <div>
             <label className="block text-xs text-slate-600 font-semibold mb-1.5">
-              Cards to Buy ({CARD_COST_COINS} Gold Coins each)
+              Cards &amp; Price ({cardCostCoins} Coins/card)
             </label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 mb-2">
               {[1, 2].map((cnt) => (
                 <button
                   key={cnt}
@@ -125,7 +133,23 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
                       : 'bg-white text-ekta-navy border-blue-200 hover:border-ekta-blue'
                   }`}
                 >
-                  {cnt} Card{cnt > 1 ? 's' : ''} ({cnt * CARD_COST_COINS} 🪙)
+                  {cnt} Card{cnt > 1 ? 's' : ''} ({cnt * cardCostCoins} 🪙)
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {[5, 10, 20, 50].map((price) => (
+                <button
+                  key={price}
+                  type="button"
+                  onClick={() => setCardCostCoins(price)}
+                  className={`py-1 rounded-lg font-bold text-xs border transition ${
+                    cardCostCoins === price
+                      ? 'bg-amber-400 text-slate-950 border-amber-500'
+                      : 'bg-white text-slate-600 border-blue-200'
+                  }`}
+                >
+                  {price}🪙
                 </button>
               ))}
             </div>
@@ -175,8 +199,9 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
             Join
           </button>
         </form>
-        <div className="mt-4 text-center text-[11px] text-slate-400 font-semibold">
-          Version v{APP_VERSION}
+        <div className="mt-3 flex items-center justify-between text-[11px] text-slate-500 font-semibold px-1">
+          <span>Games: {stats.games} · Wins: {stats.wins}</span>
+          <span>Version v{APP_VERSION}</span>
         </div>
       </div>
     </div>

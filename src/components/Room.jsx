@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LogOut, PlusCircle, Coins, Share2 } from 'lucide-react';
 import { formatCoins } from '../lib/prize.js';
+import { getProfileKey } from '../lib/profile.js';
 import { readJSON, writeJSON } from '../lib/storage.js';
 import { speakNumber } from '../lib/caller.js';
 import { VoiceManager } from '../net/voice.js';
@@ -14,11 +15,38 @@ import { VoiceBar } from './VoiceBar.jsx';
 
 export function Room({ session, player, isHost, state, cards, balanceUnits, onLeave, onToast }) {
   const [callerMuted, setCallerMuted] = useState(false);
+  const [showHint, setShowHint] = useState(false);
   const [foldsByCard, setFoldsByCard] = useState(() =>
     readJSON(`housie_folds_${state.roomCode}_${player.id}`, {})
   );
   const voiceRef = useRef(null);
   const lastSpokenRef = useRef(null);
+  const statsRecordedRef = useRef(false);
+
+  // Keep screen awake while in room
+  useEffect(() => {
+    let lock = null;
+    if (navigator?.wakeLock?.request) {
+      navigator.wakeLock.request('screen').then((l) => { lock = l; }).catch(() => {});
+    }
+    return () => {
+      lock?.release?.().catch(() => {});
+    };
+  }, []);
+
+  // Record player stats when game ends
+  useEffect(() => {
+    if (state.phase === 'ended' && !statsRecordedRef.current) {
+      statsRecordedRef.current = true;
+      const key = `housie_stats_${getProfileKey()}`;
+      const prev = readJSON(key, { games: 0, wins: 0 });
+      const me = state.players.find((p) => p.id === player.id);
+      const won = (me?.wonUnits || 0) > (me?.spentUnits || 0);
+      writeJSON(key, { games: prev.games + 1, wins: prev.wins + (won ? 1 : 0) });
+    } else if (state.phase === 'lobby') {
+      statsRecordedRef.current = false;
+    }
+  }, [state.phase, state.players, player.id]);
 
   useEffect(() => {
     voiceRef.current = new VoiceManager();
@@ -88,17 +116,18 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
             <button
               type="button"
               onClick={async () => {
-                const text = `Join my Sparrowverse Housie room! Code: ${state.roomCode}`;
+                const url = `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
+                const text = `Join my Sparrowverse Housie room! Code: ${state.roomCode}\n${url}`;
                 if (navigator.share) {
                   try {
-                    await navigator.share({ title: 'Sparrowverse Housie', text });
+                    await navigator.share({ title: 'Sparrowverse Housie', text, url });
                     return;
                   } catch {
                     // fallback to clipboard
                   }
                 }
                 navigator.clipboard?.writeText(text);
-                onToast(`Copied room code ${state.roomCode}!`);
+                onToast(`Copied room link & code ${state.roomCode}!`);
               }}
               className="p-1.5 rounded-xl bg-ekta-blue border border-amber-400/40 text-amber-300 hover:bg-blue-700"
               title="Share Room Code"
@@ -110,7 +139,19 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowHint((h) => !h)}
+              className={`px-2.5 py-1 rounded-xl text-xs font-bold border ${
+                showHint
+                  ? 'bg-amber-400 text-slate-950 border-amber-300'
+                  : 'bg-slate-900/80 border-slate-700 text-slate-200'
+              }`}
+              title="Highlight called numbers on your card"
+            >
+              Hint {showHint ? 'ON' : 'OFF'}
+            </button>
             <span className="flex items-center gap-1 text-amber-300 font-bold text-sm">
               <Coins className="w-4 h-4" />
               {formatCoins(balanceUnits)}
@@ -192,6 +233,8 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
               card={card}
               index={idx}
               foldedSet={new Set(foldsByCard[card.id] || [])}
+              calledSet={new Set(state.calledNumbers || [])}
+              showHint={showHint}
               onToggleFold={handleToggleFold}
               onClaim={handleClaim}
               isBogey={bogeySet.has(card.id)}

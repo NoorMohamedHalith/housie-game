@@ -1,7 +1,7 @@
 import React from 'react';
 import { PRIZE_LABELS, PRIZE_TYPES } from '../lib/constants.js';
 
-export function Ticket({ card, index, foldedSet, onToggleFold, onClaim, isBogey, prizes, phase, canRemove, onRemove }) {
+export function Ticket({ card, index, foldedSet, calledSet, showHint, onToggleFold, onClaim, isBogey, prizes, phase, canRemove, onRemove }) {
   const canPlay = phase === 'playing' || phase === 'verifying';
 
   const handleCellClick = (num) => {
@@ -54,6 +54,8 @@ export function Ticket({ card, index, foldedSet, onToggleFold, onClaim, isBogey,
               );
             }
 
+            const isHint = showHint && !isFolded && calledSet?.has(num);
+
             return (
               <button
                 key={`${rIdx}-${cIdx}`}
@@ -61,7 +63,13 @@ export function Ticket({ card, index, foldedSet, onToggleFold, onClaim, isBogey,
                 disabled={isBogey}
                 onClick={() => handleCellClick(num)}
                 className={`relative h-14 sm:h-16 rounded-md border border-[#0b2559]/40 flex items-center justify-center font-black text-2xl sm:text-3xl select-none transition-transform active:scale-95 overflow-hidden ${
-                  isPinkAccent ? 'bg-rose-50 text-[#0b2559]' : isCheckered ? 'bg-sky-100 text-[#0b2559]' : 'bg-white text-[#0b2559]'
+                  isHint
+                    ? 'bg-yellow-200 text-[#0b2559] ring-2 ring-amber-500'
+                    : isPinkAccent
+                    ? 'bg-rose-50 text-[#0b2559]'
+                    : isCheckered
+                    ? 'bg-sky-100 text-[#0b2559]'
+                    : 'bg-white text-[#0b2559]'
                 }`}
               >
                 {isFolded && (

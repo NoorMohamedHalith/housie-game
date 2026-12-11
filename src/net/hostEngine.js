@@ -18,9 +18,10 @@ import { generateTicket } from '../lib/ticket.js';
  * Emits events via `onEvent(type, payload)` and `onWalletOp(playerId, op)`.
  */
 export class HostEngine {
-  constructor({ roomCode, hostId, onBroadcast, onSendToPlayer, onToast }) {
+  constructor({ roomCode, hostId, cardCostCoins = CARD_COST_COINS, onBroadcast, onSendToPlayer, onToast }) {
     this.roomCode = roomCode;
     this.hostId = hostId;
+    this.cardCostCoins = [5, 10, 20, 50].includes(Number(cardCostCoins)) ? Number(cardCostCoins) : CARD_COST_COINS;
     this.onBroadcast = onBroadcast;
     this.onSendToPlayer = onSendToPlayer;
     this.onToast = onToast;
@@ -61,7 +62,7 @@ export class HostEngine {
   }
 
   getSnapshot() {
-    const { poolUnits, prizes: prizeAmounts } = computePrizePool(this.getTotalCards());
+    const { poolUnits, prizes: prizeAmounts } = computePrizePool(this.getTotalCards(), this.cardCostCoins);
     const playersList = Array.from(this.players.values()).map((p) => ({
       id: p.id,
       name: p.name,
@@ -115,7 +116,7 @@ export class HostEngine {
 
     const count = Math.max(1, Math.min(MAX_CARDS_PER_PLAYER, desiredCards));
     const cards = Array.from({ length: count }, () => generateTicket());
-    const spentUnits = count * coinsToUnits(CARD_COST_COINS);
+    const spentUnits = count * coinsToUnits(this.cardCostCoins);
 
     this.players.set(playerId, {
       id: playerId,
@@ -150,7 +151,7 @@ export class HostEngine {
 
     const card = generateTicket();
     player.cards.push(card);
-    const cost = coinsToUnits(CARD_COST_COINS);
+    const cost = coinsToUnits(this.cardCostCoins);
     player.spentUnits += cost;
 
     this.onSendToPlayer?.(playerId, {
@@ -171,7 +172,7 @@ export class HostEngine {
     if (!player || player.cards.length <= 1) return { ok: false, error: 'Must keep at least 1 card' };
 
     const removed = player.cards.pop();
-    const refund = coinsToUnits(CARD_COST_COINS);
+    const refund = coinsToUnits(this.cardCostCoins);
     player.spentUnits = Math.max(0, player.spentUnits - refund);
 
     this.onSendToPlayer?.(playerId, {
@@ -511,7 +512,7 @@ export class HostEngine {
       }
       const count = player.cards.length || 1;
       const cards = Array.from({ length: count }, () => generateTicket());
-      const spentUnits = count * coinsToUnits(CARD_COST_COINS);
+      const spentUnits = count * coinsToUnits(this.cardCostCoins);
       player.cards = cards;
       player.spentUnits = spentUnits;
       player.wonUnits = 0;
