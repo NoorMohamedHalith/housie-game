@@ -49,7 +49,8 @@ export function Home({ player, balanceUnits, onSaveName, onLogout, onCreateRoom,
   return (
     <div className="h-[100dvh] overflow-hidden flex flex-col items-center justify-center p-4 bg-gradient-to-b from-blue-50 via-white to-blue-100">
       <div className="w-full max-w-md bg-white border-2 border-ekta-blue rounded-3xl p-6 shadow-xl">
-        <div className="text-center mb-6">
+        <div className="text-center mb-4">
+          <img src="./icon.svg" alt="Sparrowverse Housie" className="w-14 h-14 mx-auto mb-2 rounded-2xl shadow-md" />
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-ekta-blue text-xs font-bold mb-2">
             <Sparkles className="w-3.5 h-3.5" />
             Ekta-Style Family Housie

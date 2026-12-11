@@ -80,7 +80,8 @@ export function Room({ session, player, isHost, state, cards, balanceUnits, onLe
       {/* Top Bar */}
       <header className="sticky top-0 z-30 bg-ekta-navy/95 backdrop-blur border-b border-ekta-gold/50 px-4 py-2.5 shadow">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <img src="./icon.svg" alt="Housie" className="w-8 h-8 rounded-lg shadow" />
             <span className="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-base tracking-widest">
               ROOM {state.roomCode}
             </span>
