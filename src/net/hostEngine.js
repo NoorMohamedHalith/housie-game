@@ -207,7 +207,7 @@ export class HostEngine {
   }
 
   setCallInterval(sec) {
-    if ([5, 6, 7, 8].includes(Number(sec))) {
+    if ([3, 5, 6, 7, 8].includes(Number(sec))) {
       this.callIntervalSec = Number(sec);
       this.broadcastState();
       if (this.phase === 'playing' && !this.paused) {
