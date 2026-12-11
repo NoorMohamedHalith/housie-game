@@ -3,7 +3,6 @@ import { PRIZE_LABELS } from './lib/constants.js';
 import { playWinAlert, unlockAudio } from './lib/caller.js';
 import { getProfile, loginProfile, logoutProfile, saveProfileName } from './lib/profile.js';
 import { uid } from './lib/random.js';
-import { checkForAppUpdate } from './lib/updater.js';
 import { RoomSession } from './net/session.js';
 import { wallet } from './wallet/index.js';
 import { Home } from './components/Home.jsx';
@@ -30,9 +29,6 @@ export default function App() {
 
   useEffect(() => {
     refreshBalance();
-    checkForAppUpdate().then((info) => {
-      if (info) setUpdateInfo(info);
-    });
     const onFirstTap = () => unlockAudio();
     window.addEventListener('pointerdown', onFirstTap, { once: true });
     return () => window.removeEventListener('pointerdown', onFirstTap);
