@@ -120,6 +120,36 @@ export async function speakNumber(n, { muted = false, onDuckStart, onDuckEnd } =
   playChime();
 
   try {
+    // 1. Try online Tamil TTS audio (works on ALL phones without needing offline Tamil voice pack)
+    if (typeof Audio !== 'undefined') {
+      const playedOnline = await new Promise((resolve) => {
+        try {
+          const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ta&client=tw-ob&q=${encodeURIComponent(tamilText)}`;
+          const audio = new Audio(url);
+          audio.volume = 1.0;
+          const timer = setTimeout(() => {
+            audio.pause();
+            resolve(false);
+          }, 6000);
+          audio.onended = () => {
+            clearTimeout(timer);
+            resolve(true);
+          };
+          audio.onerror = () => {
+            clearTimeout(timer);
+            resolve(false);
+          };
+          audio.play().catch(() => {
+            clearTimeout(timer);
+            resolve(false);
+          });
+        } catch {
+          resolve(false);
+        }
+      });
+      if (playedOnline) return;
+    }
+
     const tts = await getCapTTS();
     if (tts) {
       try {
