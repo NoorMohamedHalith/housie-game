@@ -7,11 +7,12 @@ import { HostEngine } from './hostEngine.js';
 import { getPeerOptions } from './peerConfig.js';
 
 export class RoomSession {
-  constructor({ isHost, player, desiredCards = 1, cardCostCoins = 5, roomName = '', roomCode = null, onState, onCards, onNumberCalled, onToast, onClaimResult, onFullAlert, onDisconnect }) {
+  constructor({ isHost, player, desiredCards = 1, cardCostCoins = 5, soloBots = 0, roomName = '', roomCode = null, onState, onCards, onNumberCalled, onToast, onClaimResult, onFullAlert, onDisconnect }) {
     this.isHost = isHost;
     this.player = player;
     this.desiredCards = desiredCards;
     this.cardCostCoins = cardCostCoins;
+    this.soloBots = soloBots;
     this.roomName = roomName;
     this.roomCode = roomCode;
     this.onState = onState;
@@ -129,6 +130,11 @@ export class RoomSession {
           avatar: this.player.avatar,
           desiredCards: this.desiredCards
         });
+
+        if (this.soloBots > 0) {
+          this.engine.addBots(this.soloBots);
+          this.engine.startGame();
+        }
 
         peer.on('connection', (conn) => this._attachRemotePlayer(conn));
         resolve(code);

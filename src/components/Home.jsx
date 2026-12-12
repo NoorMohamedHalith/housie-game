@@ -14,7 +14,8 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
     const r = new URLSearchParams(window.location.search).get('room') || '';
     return /^\d{3}$/.test(r) ? r : '';
   });
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState(null);
+  const [soloBots, setSoloBots] = useState(2);
   const [error, setError] = useState('');
   const [showHistory, setShowHistory] = useState(false);
   const [showTutorial, setShowTutorial] = useState(false);
@@ -25,16 +26,16 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
     if (name.trim()) onSaveName(name.trim());
   };
 
-  const handleCreate = async () => {
+  const handleCreate = async (bots = 0) => {
     setError('');
-    setBusy(true);
+    setBusyAction(bots > 0 ? 'solo' : 'create');
     try {
       if (name.trim()) onSaveName(name.trim());
-      await onCreateRoom(desiredCards, cardCostCoins);
+      await onCreateRoom(desiredCards, cardCostCoins, bots);
     } catch (e) {
       setError(e.message || 'Failed to create room');
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   };
 
@@ -46,14 +47,14 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
       setError('Enter a valid 3-digit room code (100–999)');
       return;
     }
-    setBusy(true);
+    setBusyAction('join');
     try {
       if (name.trim()) onSaveName(name.trim());
       await onJoinRoom(code, desiredCards);
     } catch (err) {
       setError(err.message || 'Failed to join room');
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   };
 
@@ -181,26 +182,42 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
           </div>
         )}
 
-        {/* Create Room */}
-        <div className="grid grid-cols-3 gap-2">
+        {/* Create Room & Solo vs Bots */}
+        <div className="space-y-2">
           <button
             type="button"
-            disabled={busy}
-            onClick={handleCreate}
-            className="col-span-2 py-3.5 rounded-2xl bg-ekta-blue hover:bg-ekta-navy text-white font-black text-base shadow-lg flex items-center justify-center gap-2 disabled:opacity-50 transition"
+            disabled={Boolean(busyAction)}
+            onClick={() => handleCreate(0)}
+            className="w-full py-3 rounded-2xl bg-ekta-blue hover:bg-ekta-navy text-white font-black text-base shadow-lg flex items-center justify-center gap-2 disabled:opacity-60 transition"
           >
             <Plus className="w-5 h-5" />
-            {busy ? 'Connecting…' : 'Create Room'}
+            {busyAction === 'create' ? 'Creating…' : 'Create Room'}
           </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={handleCreate}
-            className="py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow flex items-center justify-center"
-            title="Play solo practice"
-          >
-            Solo
-          </button>
+
+          <div className="flex items-center gap-2">
+            <div className="flex items-center bg-blue-50 border border-blue-200 rounded-xl p-0.5">
+              {[2, 3, 4].map((b) => (
+                <button
+                  key={b}
+                  type="button"
+                  onClick={() => setSoloBots(b)}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold ${
+                    soloBots === b ? 'bg-ekta-blue text-white' : 'text-ekta-navy'
+                  }`}
+                >
+                  {b} Bots
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              disabled={Boolean(busyAction)}
+              onClick={() => handleCreate(soloBots)}
+              className="flex-1 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow disabled:opacity-60"
+            >
+              {busyAction === 'solo' ? 'Starting…' : `Play Solo (${soloBots} Bots)`}
+            </button>
+          </div>
         </div>
 
         <div className="my-4 flex items-center gap-3">
@@ -222,11 +239,11 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
           />
           <button
             type="submit"
-            disabled={busy}
-            className="shrink-0 px-5 py-3 rounded-2xl bg-white hover:bg-blue-50 border-2 border-ekta-blue text-ekta-blue font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"
+            disabled={Boolean(busyAction)}
+            className="shrink-0 min-w-[96px] px-4 py-3 rounded-2xl bg-white hover:bg-blue-50 border-2 border-ekta-blue text-ekta-blue font-bold flex items-center justify-center gap-1.5 disabled:opacity-60"
           >
-            <LogIn className="w-4 h-4" />
-            Join
+            <LogIn className="w-4 h-4 shrink-0" />
+            <span>{busyAction === 'join' ? 'Joining…' : 'Join'}</span>
           </button>
         </form>
         <div className="mt-3 flex items-center justify-between text-[11px] text-slate-500 font-semibold px-1">

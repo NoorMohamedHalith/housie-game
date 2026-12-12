@@ -43,13 +43,14 @@ export default function App() {
   }, []);
 
   const startSession = useCallback(
-    async ({ host, code = null, desiredCards = 1, cardCostCoins = 5 }) => {
+    async ({ host, code = null, desiredCards = 1, cardCostCoins = 5, soloBots = 0 }) => {
       sessionRef.current?.destroy();
       const session = new RoomSession({
         isHost: host,
         player,
         desiredCards,
         cardCostCoins,
+        soloBots,
         roomCode: code,
         onState: (st) => {
           setRoomState(st);
@@ -208,7 +209,9 @@ export default function App() {
             logoutProfile();
             setPlayer(getProfile());
           }}
-          onCreateRoom={(desiredCards, cardCostCoins) => startSession({ host: true, desiredCards, cardCostCoins })}
+          onCreateRoom={(desiredCards, cardCostCoins, soloBots = 0) =>
+            startSession({ host: true, desiredCards, cardCostCoins, soloBots })
+          }
           onJoinRoom={(code, desiredCards) => startSession({ host: false, code, desiredCards })}
         />
       )}

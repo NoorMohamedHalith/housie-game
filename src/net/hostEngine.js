@@ -41,6 +41,7 @@ export class HostEngine {
     this.prizes = this._initPrizes();
     this.bogeyCards = new Set();
     this.bogeyStrikes = new Map();
+    this.botFolds = new Map(); // cardId -> Set(numbers)
 
     this._drawTimer = null;
     this._verifyTimer = null;
@@ -223,6 +224,28 @@ export class HostEngine {
     this.broadcastState();
   }
 
+  addBots(count = 2) {
+    const avatars = ['🤖', '🦊', '🐼', '🐯'];
+    for (let i = 1; i <= count; i++) {
+      const botId = `bot_${i}_${uid('b')}`;
+      const cards = [generateTicket()];
+      const spentUnits = coinsToUnits(this.cardCostCoins);
+      this.players.set(botId, {
+        id: botId,
+        name: `Bot ${i}`,
+        avatar: avatars[(i - 1) % avatars.length],
+        isBot: true,
+        cards,
+        muted: true,
+        speaking: false,
+        connected: true,
+        spentUnits,
+        wonUnits: 0
+      });
+    }
+    this.broadcastState();
+  }
+
   kickPlayer(playerId) {
     if (this.phase !== 'lobby' || playerId === this.hostId) return;
     this.leavePlayer(playerId);
@@ -322,7 +345,49 @@ export class HostEngine {
     this.currentNumber = next;
     this.calledNumbers.push(next);
     this.onBroadcast?.({ type: 'number_called', number: next });
+    this._stepBots(next);
     this._scheduleNextDraw();
+  }
+
+  _stepBots(calledNum) {
+    for (const player of this.players.values()) {
+      if (!player.isBot) continue;
+      for (const card of player.cards) {
+        if (this.bogeyCards.has(card.id)) continue;
+        const nums = card.grid.flat().filter((n) => n !== null);
+        if (!nums.includes(calledNum)) continue;
+
+        let folds = this.botFolds.get(card.id);
+        if (!folds) {
+          folds = new Set();
+          this.botFolds.set(card.id, folds);
+        }
+        folds.add(calledNum);
+
+        if (this.prizes[PRIZE_TYPES.KEEN]?.status === 'open') {
+          const rowDone = [0, 1, 2].some((r) =>
+            card.grid[r].filter((n) => n !== null).every((n) => folds.has(n))
+          );
+          if (rowDone) {
+            this.submitClaim({
+              playerId: player.id,
+              cardId: card.id,
+              prizeType: PRIZE_TYPES.KEEN,
+              foldedNumbers: Array.from(folds)
+            });
+          }
+        }
+
+        if (this.prizes[PRIZE_TYPES.FULL]?.status === 'open' && folds.size === 15) {
+          this.submitClaim({
+            playerId: player.id,
+            cardId: card.id,
+            prizeType: PRIZE_TYPES.FULL,
+            foldedNumbers: Array.from(folds)
+          });
+        }
+      }
+    }
   }
 
   _startLastChanceWindow() {
