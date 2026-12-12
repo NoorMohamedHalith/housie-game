@@ -182,15 +182,26 @@ export function Home({ player, balanceUnits, canClaimBonus, onClaimBonus, onSave
         )}
 
         {/* Create Room */}
-        <button
-          type="button"
-          disabled={busy}
-          onClick={handleCreate}
-          className="w-full py-3.5 rounded-2xl bg-ekta-blue hover:bg-ekta-navy text-white font-black text-base shadow-lg flex items-center justify-center gap-2 disabled:opacity-50 transition"
-        >
-          <Plus className="w-5 h-5" />
-          {busy ? 'Connecting…' : 'Create Room (Host)'}
-        </button>
+        <div className="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={handleCreate}
+            className="col-span-2 py-3.5 rounded-2xl bg-ekta-blue hover:bg-ekta-navy text-white font-black text-base shadow-lg flex items-center justify-center gap-2 disabled:opacity-50 transition"
+          >
+            <Plus className="w-5 h-5" />
+            {busy ? 'Connecting…' : 'Create Room'}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={handleCreate}
+            className="py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow flex items-center justify-center"
+            title="Play solo practice"
+          >
+            Solo
+          </button>
+        </div>
 
         <div className="my-4 flex items-center gap-3">
           <div className="h-px flex-1 bg-blue-200" />

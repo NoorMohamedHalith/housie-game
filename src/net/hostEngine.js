@@ -40,6 +40,7 @@ export class HostEngine {
     // prizeType -> { status: 'open'|'pending'|'won', winners: [{ playerId, playerName, cardId, units }], pendingClaimants: [], calledAtNumber }
     this.prizes = this._initPrizes();
     this.bogeyCards = new Set();
+    this.bogeyStrikes = new Map();
 
     this._drawTimer = null;
     this._verifyTimer = null;
@@ -211,6 +212,13 @@ export class HostEngine {
     } else {
       player.connected = false;
       player.speaking = false;
+      if (playerId === this.hostId) {
+        const nextHost = Array.from(this.players.values()).find((p) => p.connected && p.id !== playerId);
+        if (nextHost) {
+          this.hostId = nextHost.id;
+          this.onToast?.(`${nextHost.name} is now the Host!`);
+        }
+      }
     }
     this.broadcastState();
   }
@@ -240,7 +248,7 @@ export class HostEngine {
   }
 
   setCallInterval(sec) {
-    if ([3, 5, 6, 7, 8].includes(Number(sec))) {
+    if ([2, 3, 5, 8, 10].includes(Number(sec))) {
       this.callIntervalSec = Number(sec);
       this.broadcastState();
       if (this.phase === 'playing' && !this.paused) {
@@ -368,16 +376,29 @@ export class HostEngine {
     if (this._verifyTimer) clearTimeout(this._verifyTimer);
     this._verifyTimer = setTimeout(() => {
       if (verdict.status === 'bogey') {
-        // 5-second hold penalty instead of permanent disqualification
-        this.onToast?.(`Wrong fold (${verdict.invalidNumber})! ${player.name}'s card held for 5s.`);
-        this.onSendToPlayer?.(playerId, {
-          type: 'claim_result',
-          status: 'bogey_hold',
-          cardId,
-          prizeType,
-          invalidNumber: verdict.invalidNumber,
-          holdMs: 5000
-        });
+        const strikes = (this.bogeyStrikes.get(cardId) || 0) + 1;
+        this.bogeyStrikes.set(cardId, strikes);
+        if (strikes >= 3) {
+          this.bogeyCards.add(cardId);
+          this.onToast?.(`BOGEY (3 strikes)! ${player.name}'s card is disqualified.`);
+          this.onSendToPlayer?.(playerId, {
+            type: 'claim_result',
+            status: 'bogey',
+            cardId,
+            prizeType,
+            invalidNumber: verdict.invalidNumber
+          });
+        } else {
+          this.onToast?.(`Wrong fold (${verdict.invalidNumber})! Strike ${strikes}/3 — held 5s.`);
+          this.onSendToPlayer?.(playerId, {
+            type: 'claim_result',
+            status: 'bogey_hold',
+            cardId,
+            prizeType,
+            invalidNumber: verdict.invalidNumber,
+            holdMs: 5000
+          });
+        }
       } else if (verdict.status === 'incomplete') {
         this.onSendToPlayer?.(playerId, {
           type: 'claim_result',

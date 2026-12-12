@@ -34,9 +34,12 @@ export function CallerPanel({
   return (
     <div className="bg-white border border-blue-200 rounded-2xl p-3 sm:p-4 shadow-sm">
       <div className="flex items-center justify-between gap-2">
-        {/* Current Number Tile (Sandal/Cream Coin) */}
+        {/* Current Number Tile (Sandal/Cream Coin with pop animation) */}
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          <div className="shrink-0 relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#f5e6b3] border-2 border-amber-700/50 flex items-center justify-center shadow-md">
+          <div
+            key={currentNumber ?? 'empty'}
+            className="shrink-0 relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#f5e6b3] border-2 border-amber-700/50 flex items-center justify-center shadow-md animate-[pulse_0.4s_ease-out_1]"
+          >
             <span className="text-2xl sm:text-3xl font-black text-slate-950">
               {currentNumber ?? '--'}
             </span>
