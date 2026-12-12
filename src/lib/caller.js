@@ -166,6 +166,22 @@ export async function speakNumber(n, { muted = false, onDuckStart, onDuckEnd } =
   playChime();
 
   try {
+    // 1. Try bundled offline Tamil MP3 (public/audio/1.mp3 .. 90.mp3)
+    if (typeof Audio !== 'undefined') {
+      const playedFile = await new Promise((resolve) => {
+        try {
+          const audio = new Audio(`./audio/${n}.mp3`);
+          audio.volume = 1.0;
+          audio.onended = () => resolve(true);
+          audio.onerror = () => resolve(false);
+          audio.play().catch(() => resolve(false));
+        } catch {
+          resolve(false);
+        }
+      });
+      if (playedFile) return;
+    }
+
     const tts = await getCapTTS();
     if (tts) {
       try {
