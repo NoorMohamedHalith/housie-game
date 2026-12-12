@@ -3,6 +3,7 @@
   "appName": "Sparrowverse Housie",
   "webDir": "dist",
   "server": {
+    "url": "https://noormohamedhalith.github.io/housie-game/",
     "androidScheme": "https"
   }
 }
