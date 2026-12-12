@@ -42,6 +42,7 @@ export class HostEngine {
     this.bogeyCards = new Set();
     this.bogeyStrikes = new Map();
     this.botFolds = new Map(); // cardId -> Set(numbers)
+    this.roundId = 1;
 
     this._drawTimer = null;
     this._verifyTimer = null;
@@ -579,7 +580,7 @@ export class HostEngine {
               type: 'wallet_op',
               op: 'credit',
               units: playerRefund,
-              txId: `refund_unclaimed_${this.roomCode}_${player.id}`,
+              txId: `refund_unclaimed_${this.roomCode}_r${this.roundId}_${player.id}`,
               meta: { reason: `Unclaimed prize refund in room ${this.roomCode}` }
             });
           }
@@ -594,6 +595,7 @@ export class HostEngine {
 
   rematch() {
     this._clearTimers();
+    this.roundId += 1;
     this.phase = 'lobby';
     this.paused = false;
     this.drawOrder = [];
