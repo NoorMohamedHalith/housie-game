@@ -76,7 +76,7 @@ export function Ticket({ card, index, foldedSet, calledSet, showHint, onToggleFo
                 }`}
               >
                 {isFolded && (
-                  <span className="absolute inset-0 ekta-flap z-10 pointer-events-none transition-opacity" />
+                  <span className="absolute inset-0 ekta-flap z-10 pointer-events-none animate-jelly" />
                 )}
                 <span className={`relative z-20 ${isFolded ? 'text-white/40' : 'text-ekta-navy'}`}>
                   {num}

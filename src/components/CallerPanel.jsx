@@ -38,7 +38,7 @@ export function CallerPanel({
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <div
             key={currentNumber ?? 'empty'}
-            className="shrink-0 relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#f5e6b3] border-2 border-amber-700/50 flex items-center justify-center shadow-md animate-[pulse_0.4s_ease-out_1]"
+            className="shrink-0 relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#f5e6b3] border-2 border-amber-700/50 flex items-center justify-center shadow-md animate-jelly"
           >
             <span className="text-2xl sm:text-3xl font-black text-slate-950">
               {currentNumber ?? '--'}
